@@ -64,21 +64,30 @@ export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, traits, t
 
   return (
     <Stage endAt={time.endAt} endCard={endCard} accent={accent} flood={styled}>
-      <Studio3D view={{ ...FLAT, distance: FLAT.distance * (1.02 - 0.02 * drift) }}>
-        <HelixLights />
-        <Helix3D
-          x={184}
-          radius={104}
-          turn={600}
-          thickness={19}
-          gap={73}
-          rungs={traits.map((_, i) => {
-            const at = time.firstRow + i * time.step;
-            return { y: FIRST_Y + i * ROW, lit: interpolate(frame, [at, at + 8, at + 40], [0, 1, 0.7], clamp) };
-          })}
-        />
-      </Studio3D>
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #080c0f 0, #080c0ff2 520px, transparent 600px, transparent 1285px, #080c0ff2 1345px, #080c0fe0 1560px, #080c0f 1850px)" }} />
+      {/* The helix fades out where the text stands. */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          maskImage:
+            "linear-gradient(180deg, transparent 530px, #000 610px, #000 1270px, rgb(0 0 0 / 0.08) 1345px, rgb(0 0 0 / 0.08) 1530px, rgb(0 0 0 / 0.3) 1650px, transparent 1880px)",
+        }}
+      >
+        <Studio3D view={{ ...FLAT, distance: FLAT.distance * (1.02 - 0.02 * drift) }}>
+          <HelixLights />
+          <Helix3D
+            x={184}
+            radius={104}
+            turn={600}
+            thickness={19}
+            gap={73}
+            rungs={traits.map((_, i) => {
+              const at = time.firstRow + i * time.step;
+              return { y: FIRST_Y + i * ROW, lit: interpolate(frame, [at, at + 8, at + 40], [0, 1, 0.7], clamp) };
+            })}
+          />
+        </Studio3D>
+      </div>
       <Hook>{hook}</Hook>
       <Block name="name" top={426} height={110}>
         <div style={{ fontSize: 52, fontWeight: 750, lineHeight: 1.15, color: color.cyan }}>{name}</div>
@@ -90,7 +99,17 @@ export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, traits, t
       ))}
 
       <Block name="style and takeaway" top={1330} height={210} style={{ opacity: styled, translate: `0 ${(1 - styled) * 40}px` }}>
-        <div style={{ fontSize: 76, fontWeight: 850, lineHeight: 1.15, color: accent, letterSpacing: "-0.02em", whiteSpace: "nowrap", textShadow: `0 0 50px ${accent}80` }}>
+        <div
+          style={{
+            fontSize: 76,
+            fontWeight: 850,
+            lineHeight: 1.15,
+            color: accent,
+            letterSpacing: "-0.02em",
+            whiteSpace: "nowrap",
+            textShadow: `0 0 50px ${accent}80`,
+          }}
+        >
           {t.styles[style]}
         </div>
         <div style={{ fontSize: 46, fontWeight: 550, lineHeight: 1.28, textWrap: "balance" }}>{takeaway}</div>

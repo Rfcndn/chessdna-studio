@@ -94,7 +94,14 @@ const Shock: React.FC<{ at: [number, number]; since: number; tint: string; reach
   return (
     <mesh position={[at[0], 0.02, at[1]]} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[0.3 + p * reach * 0.82, 0.34 + p * reach, 64]} />
-      <meshBasicMaterial color={tint} transparent opacity={(1 - p) * 0.85} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <meshBasicMaterial
+        color={tint}
+        transparent
+        opacity={(1 - p) * 0.85}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        toneMapped={false}
+      />
     </mesh>
   );
 };
@@ -156,7 +163,12 @@ export const Board3D: React.FC<Props> = ({ plies, starts, solutionFrom, bottom, 
 
       {ply &&
         [ply.from, ply.to].map((square, i) => (
-          <Mark key={square} at={squareAt(square, bottom)} tint={tint} power={(i ? progress : 1) * (i ? 0.85 : 0.5) * (square === ply.to ? 1 : 1 - 0.6 * spot)} />
+          <Mark
+            key={square}
+            at={squareAt(square, bottom)}
+            tint={tint}
+            power={(i ? progress : 1) * (i ? 0.85 : 0.5) * (square === ply.to ? 1 : 1 - 0.6 * spot)}
+          />
         ))}
       {mated && spot > 0 && <Mark at={squareAt(mated, bottom)} tint={color.pink} power={spot * pulse} />}
 
@@ -168,7 +180,9 @@ export const Board3D: React.FC<Props> = ({ plies, starts, solutionFrom, bottom, 
         const gone = square === taken ? interpolate(since, [MOVE_FRAMES * 0.45, MOVE_FRAMES * 0.9], [1, 0], clamp) : 1;
         const white = code[0] === "w";
         const lit = focus.includes(square) ? 1 : 1 - 0.72 * spot;
-        const base = new THREE.Color(white ? "#fff1d8" : "#39434b").multiplyScalar(lit).lerp(new THREE.Color(color.pink), square === mated ? 0.5 * spot : 0);
+        const base = new THREE.Color(white ? "#fff1d8" : "#39434b")
+          .multiplyScalar(lit)
+          .lerp(new THREE.Color(color.pink), square === mated ? 0.5 * spot : 0);
         const isMated = square === mated && spot > 0;
         return (
           <mesh
@@ -195,7 +209,14 @@ export const Board3D: React.FC<Props> = ({ plies, starts, solutionFrom, bottom, 
 
       {plies.map((p, i) =>
         i >= solutionFrom && p.color === plies[1]!.color ? (
-          <Shock key={i} at={squareAt(p.to, bottom)} since={frame - starts[i]! - MOVE_FRAMES + 2} tint={color.cyan} reach={i === plies.length - 1 ? 3.2 : 1.4} length={i === plies.length - 1 ? 34 : 18} />
+          <Shock
+            key={i}
+            at={squareAt(p.to, bottom)}
+            since={frame - starts[i]! - MOVE_FRAMES + 2}
+            tint={color.cyan}
+            reach={i === plies.length - 1 ? 3.2 : 1.4}
+            length={i === plies.length - 1 ? 34 : 18}
+          />
         ) : null,
       )}
     </group>
@@ -209,7 +230,7 @@ export const BoardLights: React.FC = () => (
       intensity={2.1}
       color="#fff6ea"
       castShadow
-      shadow-mapSize={[2048, 2048]}
+      shadow-mapSize={[1024, 1024]}
       shadow-camera-left={-7}
       shadow-camera-right={7}
       shadow-camera-top={7}
@@ -218,7 +239,7 @@ export const BoardLights: React.FC = () => (
       shadow-camera-far={26}
       shadow-bias={-0.0004}
       shadow-normalBias={0.02}
-      shadow-radius={5}
+      shadow-radius={3}
     />
     <directionalLight position={[3, 4, 10]} intensity={0.55} color="#dcecff" />
     <pointLight position={[-8, 3, -5]} intensity={55} color={color.cyan} />

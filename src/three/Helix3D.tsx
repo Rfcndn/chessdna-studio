@@ -32,7 +32,18 @@ const TOP = -700;
 const BOTTOM = 2620;
 
 /** The DNA strand of the logo, running through the whole frame. */
-export const Helix3D: React.FC<Props> = ({ x, radius, turn, thickness, gap, rungs = [], brightness = 1, speed = 0.03, tilt = 0, z = 0 }) => {
+export const Helix3D: React.FC<Props> = ({
+  x,
+  radius,
+  turn,
+  thickness,
+  gap,
+  rungs = [],
+  brightness = 1,
+  speed = 0.03,
+  tilt = 0,
+  z = 0,
+}) => {
   const frame = useCurrentFrame();
   const r = radius / 100;
   const angle = (px: number) => (px / turn) * Math.PI * 2;
@@ -69,10 +80,22 @@ export const Helix3D: React.FC<Props> = ({ x, radius, turn, thickness, gap, rung
           <group key={tint}>
             <mesh position={[0, 0, (side * r) / 2]} rotation={[Math.PI / 2, 0, 0]}>
               <cylinderGeometry args={[(thickness * (0.26 + 0.2 * lit)) / 100, (thickness * (0.26 + 0.2 * lit)) / 100, r, 14]} />
-              <meshStandardMaterial color={hot} emissive={hot} emissiveIntensity={(0.16 + 1.7 * lit) * brightness} roughness={0.35} envMapIntensity={brightness} />
+              <meshStandardMaterial
+                color={hot}
+                emissive={hot}
+                emissiveIntensity={(0.16 + 1.7 * lit) * brightness}
+                roughness={0.35}
+                envMapIntensity={brightness}
+              />
             </mesh>
             <mesh geometry={balls} position={[0, 0, side * r]}>
-              <meshStandardMaterial color={hot} emissive={tint} emissiveIntensity={(0.35 + 0.9 * lit) * brightness} roughness={0.2} envMapIntensity={brightness} />
+              <meshStandardMaterial
+                color={hot}
+                emissive={tint}
+                emissiveIntensity={(0.35 + 0.9 * lit) * brightness}
+                roughness={0.2}
+                envMapIntensity={brightness}
+              />
             </mesh>
             {lit > 0 && <mesh geometry={ballHalos} position={[0, 0, side * r]} material={glow[i]!} scale={0.6 + 0.6 * lit} />}
           </group>

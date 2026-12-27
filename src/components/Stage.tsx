@@ -31,10 +31,10 @@ const EndCard: React.FC<{ line: string; action: string }> = ({ line, action }) =
       <Backdrop flood={inn} />
       <AbsoluteFill style={{ opacity: inn }}>
         <AbsoluteFill style={{ opacity: 0.55 }}>
-        <Studio3D view={{ ...FLAT, distance: FLAT.distance * (0.9 + 0.1 * inn) }}>
-          <HelixLights />
-          <Helix3D x={540} radius={410} turn={1250} thickness={26} gap={104} brightness={0.34} speed={0.02} tilt={0.22} z={-6} />
-        </Studio3D>
+          <Studio3D view={{ ...FLAT, distance: FLAT.distance * (0.9 + 0.1 * inn) }}>
+            <HelixLights />
+            <Helix3D x={540} radius={410} turn={1250} thickness={26} gap={104} brightness={0.34} speed={0.02} tilt={0.22} z={-6} />
+          </Studio3D>
         </AbsoluteFill>
         <AbsoluteFill style={{ background: "radial-gradient(620px 760px at 50% 44%, #080c0ff2 35%, transparent 100%)" }} />
         <Img
@@ -59,7 +59,16 @@ const EndCard: React.FC<{ line: string; action: string }> = ({ line, action }) =
           name="end card line"
           top={980}
           height={190}
-          style={{ textAlign: "center", fontSize: 74, lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.015em", textWrap: "balance", opacity: said, translate: `0 ${(1 - said) * 30}px` }}
+          style={{
+            textAlign: "center",
+            fontSize: 74,
+            lineHeight: 1.15,
+            fontWeight: 700,
+            letterSpacing: "-0.015em",
+            textWrap: "balance",
+            opacity: said,
+            translate: `0 ${(1 - said) * 30}px`,
+          }}
         >
           {line}
         </Block>
@@ -76,7 +85,7 @@ const EndCard: React.FC<{ line: string; action: string }> = ({ line, action }) =
             borderRadius: 58,
             background: color.cyan,
             color: "#041014",
-            fontSize: 45,
+            fontSize: action.length > 34 ? 39 : 45,
             fontWeight: 750,
             whiteSpace: "nowrap",
             boxShadow: `0 0 ${60 + 20 * Math.sin(frame * 0.16)}px ${color.cyan}66`,

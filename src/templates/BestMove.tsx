@@ -19,7 +19,9 @@ const THINK: View = { target: [0, 0, 0.78], elevation: 63, azimuth: 0, distance:
 /** The direction from which the fewest pieces stand in front of `square`. */
 const clearestAngle = (fen: string, square: string, bottom: Side): number => {
   const [hx, hz] = squareAt(square, bottom);
-  const others = placed(fen).filter((p) => p.square !== square).map((p) => squareAt(p.square, bottom));
+  const others = placed(fen)
+    .filter((p) => p.square !== square)
+    .map((p) => squareAt(p.square, bottom));
   let best = { angle: 0, cost: Infinity };
   for (let angle = -64; angle <= 64; angle += 4) {
     const a = (angle * Math.PI) / 180;
@@ -48,7 +50,13 @@ export const BestMove: React.FC<BestMoveProps> = ({ lang, hook, puzzle, takeaway
   const [hx, hz] = squareAt(plies[1]!.from, solver);
   const [ex, ez] = squareAt(king ?? last.to, solver);
   const free = clearestAngle(plies[0]!.before, plies[1]!.from, solver);
-  const hero: View = { target: [hx, 0.75, hz], elevation: 13 + frame * 0.04, azimuth: free + (free > 0 ? -1 : 1) * frame * 0.14, distance: 7.2, fov: 37 };
+  const hero: View = {
+    target: [hx, 0.75, hz],
+    elevation: 13 + frame * 0.04,
+    azimuth: free + (free > 0 ? -1 : 1) * frame * 0.14,
+    distance: 7.2,
+    fov: 37,
+  };
   const finale: View = { target: [ex * 0.64, 0, ez * 0.64 + 0.9], elevation: 40, azimuth: ex > 0 ? -18 : 18, distance: 14.5, fov: 37 };
   const settled = time.plies.at(-1)! + MOVE_FRAMES;
   const down = interpolate(frame, [30, 80], [0, 1], { ...clamp, easing: sweep });
@@ -59,26 +67,35 @@ export const BestMove: React.FC<BestMoveProps> = ({ lang, hook, puzzle, takeaway
   const explained = useRise(settled + 12);
   const left = interpolate(frame, [time.thinkFrom, time.solutionAt], [1, 0], clamp);
   const solving = frame >= time.solutionAt;
+  // Three moves are large; the five of a mate in 3 still have to fit.
+  const movesSize = Math.min(76, 1250 / plies.slice(1).reduce((sum, ply) => sum + ply.san.length, 0));
   const tense = left < 0.4 ? 0.75 + 0.35 * Math.abs(Math.sin(frame * 0.2)) : 1;
 
   return (
     <Stage endAt={time.endAt} endCard={endCard} accent={color.pink} flood={mate ? close : 0}>
-      <Studio3D view={view} fog={[14 + 10 * down, 24 + 40 * down]}>
-        <BoardLights />
-        <Board3D
-          plies={plies}
-          starts={time.plies}
-          solutionFrom={1}
-          bottom={solver}
-          left={solving ? 1 : left}
-          rimPower={(solving ? 1.1 : tense) * Math.max(0.25, down)}
-          spotlightAt={settled - 2}
-          focus={[last.to, ...(king ? [king] : [])]}
-          mated={king}
-        />
-      </Studio3D>
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #080c0ff0 0, #080c0fb8 330px, transparent 560px, transparent 1290px, #080c0fd9 1470px, #080c0f 1920px)" }} />
-      <div style={{ position: "absolute", inset: 0, opacity: close, background: "linear-gradient(180deg, transparent 1130px, #080c0ff0 1370px, #080c0f 1600px)" }} />
+      {/* The board fades out where the text stands. */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          maskImage: `linear-gradient(180deg, transparent 250px, #000 420px, #000 ${1300 - 170 * close}px, rgb(0 0 0 / ${0.12 * (1 - close)}) ${1450 - 90 * close}px, transparent 1880px)`,
+        }}
+      >
+        <Studio3D view={view} fog={[14 + 10 * down, 24 + 40 * down]}>
+          <BoardLights />
+          <Board3D
+            plies={plies}
+            starts={time.plies}
+            solutionFrom={1}
+            bottom={solver}
+            left={solving ? 1 : left}
+            rimPower={(solving ? 1.1 : tense) * Math.max(0.25, down)}
+            spotlightAt={settled - 2}
+            focus={[last.to, ...(king ? [king] : [])]}
+            mated={king}
+          />
+        </Studio3D>
+      </div>
       <Hook>{hook}</Hook>
 
       {!solving && (
@@ -105,13 +122,13 @@ export const BestMove: React.FC<BestMoveProps> = ({ lang, hook, puzzle, takeaway
               <span
                 key={i}
                 style={{
-                  fontSize: 76,
+                  fontSize: movesSize,
                   lineHeight: "100px",
                   fontWeight: i % 2 ? 500 : 850,
                   color: i % 2 ? color.dim : color.cyan,
                   textShadow: i % 2 ? undefined : `0 0 36px ${color.cyan}73`,
                   opacity: shown,
-                  scale: String(1.25 - 0.25 * shown),
+                  scale: String(0.7 + 0.3 * shown),
                 }}
               >
                 {ply.san}

@@ -15,7 +15,8 @@ import { Studio3D } from "../three/Studio3D.tsx";
 /** Foot of the first piece, and the distance to the next one. */
 const FIRST_Y = 652;
 const ROW = 206;
-const SCALE = 1.24;
+/** The tall pieces would touch the row above. */
+const scaleOf = (type: PieceType) => (type === "Q" || type === "K" ? 1.1 : 1.24);
 
 /** A dark figure until its clue is out, then it stands in the light. */
 const Figure: React.FC<{ index: number; type: PieceType; accent: string; claimed: number }> = ({ index, type, accent, claimed }) => {
@@ -28,12 +29,19 @@ const Figure: React.FC<{ index: number; type: PieceType; accent: string; claimed
     <group position={[toX(196), toY(FIRST_Y + index * ROW), 0]} rotation={[0.24, 0, 0]}>
       <mesh
         geometry={pieceGeometry(type)}
-        scale={SCALE * (1 + 0.1 * Math.sin(Math.PI * p))}
-        rotation={[0, (type === "N" ? 1.1 + 0.35 * Math.sin(frame * 0.03) : frame * 0.02) + (1 - p) * 1.2, 0]}
+        scale={scaleOf(type) * (1 + 0.1 * Math.sin(Math.PI * p))}
+        rotation={[0, (type === "N" ? -1.1 + 0.35 * Math.sin(frame * 0.03) : frame * 0.02) + (1 - p) * 1.2, 0]}
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial color={tint} roughness={0.28} metalness={0.05} envMapIntensity={0.55 + 0.5 * p} emissive={accent} emissiveIntensity={0.14 * claimed} />
+        <meshStandardMaterial
+          color={tint}
+          roughness={0.28}
+          metalness={0.05}
+          envMapIntensity={0.55 + 0.5 * p}
+          emissive={accent}
+          emissiveIntensity={0.14 * claimed}
+        />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
         <torusGeometry args={[0.6, 0.02, 12, 72]} />
@@ -49,11 +57,22 @@ const Figure: React.FC<{ index: number; type: PieceType; accent: string; claimed
 const Clue: React.FC<{ index: number; children: string }> = ({ index, children }) => {
   const p = useRise(time.firstClue + index * time.step);
   const box = { top: FIRST_Y + index * ROW - 176, height: 170, left: 330, width: 678 };
-  const type = { fontSize: 64, lineHeight: 1.14, fontWeight: 750, letterSpacing: "-0.015em", alignContent: "center", textWrap: "balance" } as const;
+  const type = {
+    fontSize: 64,
+    lineHeight: 1.14,
+    fontWeight: 750,
+    letterSpacing: "-0.015em",
+    alignContent: "center",
+    textWrap: "balance",
+  } as const;
   return (
     <>
       <div style={{ position: "absolute", ...box, ...type, fontSize: 84, color: color.dim, opacity: 0.55 * (1 - p) }}>?</div>
-      <Block name={`clue ${index + 1}`} {...box} style={{ ...type, ...(children.length > 36 && { fontSize: 56, fontStretch: "88%" }), opacity: p, translate: `${(1 - p) * 60}px 0` }}>
+      <Block
+        name={`clue ${index + 1}`}
+        {...box}
+        style={{ ...type, ...(children.length > 36 && { fontSize: 56, fontStretch: "88%" }), opacity: p, translate: `${(1 - p) * 60}px 0` }}
+      >
         {children}
       </Block>
     </>
@@ -63,7 +82,18 @@ const Clue: React.FC<{ index: number; children: string }> = ({ index, children }
 const Name: React.FC<{ index: number; children: string }> = ({ index, children }) => {
   const p = useRise(time.namesAt + index * 12);
   return (
-    <div style={{ fontSize: 62, fontWeight: 700, lineHeight: 1.22, letterSpacing: "-0.01em", opacity: p, translate: `${(1 - p) * 40}px 0`, width: "fit-content", whiteSpace: "nowrap" }}>
+    <div
+      style={{
+        fontSize: 62,
+        fontWeight: 700,
+        lineHeight: 1.22,
+        letterSpacing: "-0.01em",
+        opacity: p,
+        translate: `${(1 - p) * 40}px 0`,
+        width: "fit-content",
+        whiteSpace: "nowrap",
+      }}
+    >
       {children}
     </div>
   );
@@ -78,10 +108,18 @@ export const StyleMatch: React.FC<StyleMatchProps> = ({ lang, hook, clues, piece
   return (
     <Stage endAt={time.endAt} endCard={endCard} accent={accent} flood={reveal}>
       {/* Out of focus behind the text; it steps back as soon as there is something to read. */}
-      <div style={{ position: "absolute", inset: 0, opacity: 0.62 - 0.44 * reading, filter: `blur(${2 + 5 * reading}px)` }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: 0.62 - 0.44 * reading,
+          filter: `blur(${2 + 5 * reading}px)`,
+          maskImage: "linear-gradient(180deg, rgb(0 0 0 / 0.15) 330px, #000 480px, #000 1500px, transparent 1880px)",
+        }}
+      >
         <Studio3D view={FLAT}>
           <HelixLights />
-          <Helix3D x={760} radius={360} turn={1300} thickness={24} gap={108} brightness={0.5} speed={0.014} tilt={0.18} z={-8} />
+          <Helix3D x={830} radius={360} turn={1300} thickness={24} gap={108} brightness={0.5} speed={0.014} tilt={0.18} z={-8} />
         </Studio3D>
       </div>
       <Studio3D view={FLAT} reflections={0.8}>
@@ -90,7 +128,6 @@ export const StyleMatch: React.FC<StyleMatchProps> = ({ lang, hook, clues, piece
           <Figure key={i} index={i} type={piece} accent={accent} claimed={reveal} />
         ))}
       </Studio3D>
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #080c0f 0, #080c0fd9 340px, transparent 480px, transparent 1500px, #080c0f 1850px)" }} />
       <Hook>{hook}</Hook>
       {clues.map((clue, i) => (
         <Clue key={clue} index={i}>
@@ -102,7 +139,18 @@ export const StyleMatch: React.FC<StyleMatchProps> = ({ lang, hook, clues, piece
         name="style"
         top={1130}
         height={104}
-        style={{ fontSize: 84, lineHeight: 1.2, fontWeight: 850, letterSpacing: "-0.025em", whiteSpace: "nowrap", color: accent, textShadow: `0 0 60px ${accent}80`, opacity: reveal, scale: String(0.9 + 0.1 * reveal), transformOrigin: "0 50%" }}
+        style={{
+          fontSize: 84,
+          lineHeight: 1.2,
+          fontWeight: 850,
+          letterSpacing: "-0.025em",
+          whiteSpace: "nowrap",
+          color: accent,
+          textShadow: `0 0 60px ${accent}80`,
+          opacity: reveal,
+          scale: String(0.9 + 0.1 * reveal),
+          transformOrigin: "0 50%",
+        }}
       >
         {t.styles[style]}
       </Block>

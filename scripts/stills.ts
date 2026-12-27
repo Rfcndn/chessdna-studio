@@ -21,3 +21,5 @@ for (const frame of frames.map(Number)) {
   await renderStill({ serveUrl, composition, inputProps, frame, chromiumOptions, imageFormat: "jpeg", jpegQuality: 88, output: `out/${id}-${frame}.jpg` });
   console.log(`frame ${frame} of ${composition.durationInFrames}: ${Date.now() - started} ms`);
 }
+// The bundle server would keep the process alive.
+process.exit(0);
