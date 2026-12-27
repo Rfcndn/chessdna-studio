@@ -30,7 +30,7 @@ const Figure: React.FC<{ index: number; type: PieceType; accent: string; claimed
       <mesh
         geometry={pieceGeometry(type)}
         scale={scaleOf(type) * (1 + 0.1 * Math.sin(Math.PI * p))}
-        rotation={[0, (type === "N" ? -1.1 + 0.35 * Math.sin(frame * 0.03) : frame * 0.02) + (1 - p) * 1.2, 0]}
+        rotation={[0, type === "N" ? -1.1 + 0.35 * Math.sin(frame * 0.03) : frame * 0.02 + (1 - p) * 1.2, 0]}
         castShadow
         receiveShadow
       >

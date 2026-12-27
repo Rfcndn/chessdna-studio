@@ -93,7 +93,7 @@ const Shock: React.FC<{ at: [number, number]; since: number; tint: string; reach
   const p = Easing.out(Easing.cubic)(since / length);
   return (
     <mesh position={[at[0], 0.02, at[1]]} rotation={[-Math.PI / 2, 0, 0]}>
-      <ringGeometry args={[0.3 + p * reach * 0.82, 0.34 + p * reach, 64]} />
+      <ringGeometry args={[0.3 + p * reach * 0.95, 0.34 + p * reach, 64]} />
       <meshBasicMaterial
         color={tint}
         transparent
