@@ -11,6 +11,7 @@ one JSON per post, published in file name order. Schema: `src/lib/schema.ts`.
 - The app is in beta: do not write that it is on Google Play. `config.json` holds
   the call to action; the owner changes `stage` to `live` on release day.
 - English is required, `tr` is optional. The language list is in `config.json`.
+- Put asterisks around the one or two words of a hook that carry it: `looks like a *blunder*`.
 - Text that does not fit stops the render. Shorten the text, not the font.
 
 Before a pull request: `npm run check && npm test`.

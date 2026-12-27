@@ -1,32 +1,55 @@
 import { interpolate, useCurrentFrame } from "remotion";
 import { Block } from "../components/Block.tsx";
-import { Helix } from "../components/Helix.tsx";
 import { Sound } from "../components/Sound.tsx";
 import { easeOut, Hook, Stage, useRise } from "../components/Stage.tsx";
 import type { GmDnaProps } from "../lib/resolve.ts";
 import { gmDnaTiming as time } from "../lib/timing.ts";
 import { strings } from "../strings.ts";
 import { color, styleColor } from "../theme.ts";
+import { FLAT, Helix3D, HelixLights } from "../three/Helix3D.tsx";
+import { Studio3D } from "../three/Studio3D.tsx";
 
-const FIRST_Y = 590;
-const ROW = 150;
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+/** Height of the first bar; its rung of the helix sits at the same height. */
+const FIRST_Y = 672;
+const ROW = 146;
 
 const Row: React.FC<{ index: number; label: string; value: number }> = ({ index, label, value }) => {
   const frame = useCurrentFrame();
   const at = time.firstRow + index * time.step;
-  const p = interpolate(frame, [at, at + 28], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: easeOut,
-  });
+  const p = interpolate(frame, [at, at + 28], [0, 1], { ...clamp, easing: easeOut });
+  const open = Math.min(1, p * 3);
+  // The newest number is the brightest one.
+  const hot = interpolate(frame, [at, at + 6, at + time.step, at + time.step + 12], [0, 1, 1, 0], clamp);
   return (
-    <Block name={label} top={FIRST_Y + index * ROW - 62} height={112} left={330} width={678} style={{ opacity: 0.35 + 0.65 * Math.min(1, p * 3) }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", height: 80 }}>
-        <span style={{ fontSize: 46, fontWeight: 700, whiteSpace: "nowrap" }}>{label}</span>
-        <span style={{ fontSize: 68, fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{frame < at ? "?" : Math.round(value * p)}</span>
+    <Block name={label} top={FIRST_Y + index * ROW - 98} height={124} left={352} width={656} style={{ opacity: 0.4 + 0.6 * open }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", height: 96 }}>
+        <span style={{ fontSize: 50, fontWeight: 650, whiteSpace: "nowrap", letterSpacing: "-0.01em" }}>{label}</span>
+        <span
+          style={{
+            fontSize: 92,
+            lineHeight: "96px",
+            fontWeight: 850,
+            fontVariantNumeric: "tabular-nums",
+            letterSpacing: "-0.03em",
+            color: hot > 0 ? `color-mix(in srgb, ${color.cyan} ${hot * 100}%, ${color.text})` : color.text,
+            textShadow: `0 0 ${40 * hot}px ${color.cyan}99`,
+            scale: String(1 + 0.12 * hot * (1 - p)),
+          }}
+        >
+          {frame < at ? "?" : Math.round(value * p)}
+        </span>
       </div>
-      <div style={{ height: 14, borderRadius: 7, background: color.raised }}>
-        <div style={{ height: 14, borderRadius: 7, width: `${value * p}%`, background: color.cyan }} />
+      <div style={{ height: 16, borderRadius: 8, background: "#ffffff1a" }}>
+        <div
+          style={{
+            height: 16,
+            borderRadius: 8,
+            width: `${value * p}%`,
+            background: `linear-gradient(90deg, ${color.pink}, ${color.cyan} 85%)`,
+            boxShadow: `0 0 ${12 + 26 * hot}px ${color.cyan}${hot > 0.5 ? "aa" : "55"}`,
+          }}
+        />
       </div>
     </Block>
   );
@@ -35,41 +58,42 @@ const Row: React.FC<{ index: number; label: string; value: number }> = ({ index,
 export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, traits, takeaway, endCard }) => {
   const frame = useCurrentFrame();
   const t = strings[lang];
-  const intro = useRise(4, 20);
   const styled = useRise(time.styleAt);
+  const accent = styleColor[style];
+  const drift = interpolate(frame, [0, time.endAt], [0, 1], clamp);
 
   return (
-    <Stage endAt={time.endAt} endCard={endCard}>
+    <Stage endAt={time.endAt} endCard={endCard} accent={accent} flood={styled}>
+      <Studio3D view={{ ...FLAT, distance: FLAT.distance * (1.02 - 0.02 * drift) }}>
+        <HelixLights />
+        <Helix3D
+          x={184}
+          radius={104}
+          turn={600}
+          thickness={19}
+          gap={73}
+          rungs={traits.map((_, i) => {
+            const at = time.firstRow + i * time.step;
+            return { y: FIRST_Y + i * ROW, lit: interpolate(frame, [at, at + 8, at + 40], [0, 1, 0.7], clamp) };
+          })}
+        />
+      </Studio3D>
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #080c0f 0, #080c0ff2 520px, transparent 600px, transparent 1285px, #080c0ff2 1345px, #080c0fe0 1560px, #080c0f 1850px)" }} />
       <Hook>{hook}</Hook>
-      <Block name="name" top={404} height={104} style={{ opacity: intro }}>
-        <div style={{ fontSize: 46, fontWeight: 700, lineHeight: 1.2, color: color.cyan }}>{name}</div>
-        <div style={{ fontSize: 32, fontWeight: 500, lineHeight: 1.4, color: color.dim }}>{t.scale}</div>
+      <Block name="name" top={426} height={110}>
+        <div style={{ fontSize: 52, fontWeight: 750, lineHeight: 1.15, color: color.cyan }}>{name}</div>
+        <div style={{ fontSize: 34, fontWeight: 500, lineHeight: 1.4, color: color.dim }}>{t.scale}</div>
       </Block>
 
-      <Helix
-        x={180}
-        top={530}
-        height={770}
-        radius={88}
-        turn={520}
-        opacity={0.3 + 0.7 * intro}
-        rungs={traits.map((_, i) => {
-          const at = time.firstRow + i * time.step;
-          return {
-            y: FIRST_Y + i * ROW + 25,
-            lit: interpolate(frame, [at, at + 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-          };
-        })}
-      />
       {traits.map((trait, i) => (
         <Row key={trait.key} index={i} label={t.features[trait.key] ?? trait.key} value={trait.value} />
       ))}
 
-      <Block name="style and takeaway" top={1330} height={206} style={{ opacity: styled }}>
-        <div style={{ fontSize: 62, fontWeight: 900, lineHeight: 1.25, color: styleColor[style], letterSpacing: "-0.01em" }}>
+      <Block name="style and takeaway" top={1330} height={210} style={{ opacity: styled, translate: `0 ${(1 - styled) * 40}px` }}>
+        <div style={{ fontSize: 76, fontWeight: 850, lineHeight: 1.15, color: accent, letterSpacing: "-0.02em", whiteSpace: "nowrap", textShadow: `0 0 50px ${accent}80` }}>
           {t.styles[style]}
         </div>
-        <div style={{ fontSize: 44, fontWeight: 500, lineHeight: 1.35, textWrap: "balance" }}>{takeaway}</div>
+        <div style={{ fontSize: 46, fontWeight: 550, lineHeight: 1.28, textWrap: "balance" }}>{takeaway}</div>
       </Block>
 
       {traits.map((trait, i) => (

@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "check": "tsc --noEmit && node scripts/validate.ts",
@@ -14,18 +16,22 @@
     "youtube-auth": "node scripts/youtube-auth.ts"
   },
   "dependencies": {
+    "@react-three/fiber": "9.4.2",
     "@remotion/cli": "4.0.551",
     "@remotion/fonts": "4.0.551",
     "@remotion/layout-utils": "4.0.551",
+    "@remotion/three": "4.0.551",
     "chess.js": "1.4.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "remotion": "4.0.551",
-    "zod": "4.1.12"
+    "three": "0.181.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
     "@types/react": "^19.2.0",
+    "@types/three": "0.181.0",
     "typescript": "^5.9.0"
   }
 }

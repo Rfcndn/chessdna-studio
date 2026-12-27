@@ -16,7 +16,7 @@ export type GmDnaProps = Common & {
   traits: { key: string; value: number }[];
   takeaway: string;
 };
-export type StyleMatchProps = Common & { clues: string[]; style: StyleKey; names: string[] };
+export type StyleMatchProps = Common & { clues: string[]; pieces: ("K" | "Q" | "R" | "B" | "N" | "P")[]; style: StyleKey; names: string[] };
 
 export type Resolved =
   | { composition: "best-move"; props: BestMoveProps }
@@ -80,6 +80,7 @@ export const resolve = (content: Content, lang: Lang): Resolved => {
           endCard,
           ...wording(content.text, lang),
           style: content.style,
+          pieces: content.pieces,
           names: content.gms.map((g) => g.displayName),
         },
       };

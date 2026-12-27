@@ -25,6 +25,7 @@ export const samples = {
     id: "0000-sample-style-match",
     template: "style-match",
     style: "aggressive",
+    pieces: ["N", "Q", "B"],
     gms: [
       { gm: "Kasparov", displayName: "Garry Kasparov" },
       { gm: "Alexei Shirov", displayName: "Alexei Shirov" },

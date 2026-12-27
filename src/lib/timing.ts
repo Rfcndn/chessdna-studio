@@ -2,13 +2,13 @@ import { END_CARD_FRAMES } from "../theme.ts";
 
 /** Best move: hook, opponent's move, time to think, solution, end card. */
 export const bestMoveTiming = (solutionLength: number) => {
-  const opponentAt = 45;
-  const thinkFrom = 75;
+  const opponentAt = 60;
+  const thinkFrom = 84;
   const thinkFor = 150;
   const solutionAt = thinkFrom + thinkFor;
   const step = 38;
   const solved = solutionAt + solutionLength * step;
-  const endAt = solved + 66;
+  const endAt = solved + 72;
   return {
     thinkFrom,
     thinkFor,

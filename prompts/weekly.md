@@ -11,7 +11,8 @@ Prepare next week's three posts for ChessDNA Studio. Read CLAUDE.md first.
    - `gm-dna`: a well-known grandmaster without a video. Pick five traits with a
      spread of 25 or less, the most telling ones, highest first.
    - `style-match`: a playstyle not used in the last two such posts. Clues are
-     habits a club player recognises in themselves.
+     habits a club player recognises in themselves. `pieces` names the 3D piece
+     next to each clue; pick the one the clue is about.
    Hooks: up to 52 characters, concrete, no clickbait the video does not answer.
    Vary the wording; three posts that sound alike get buried.
 4. Run `npm ci && npm run check && npm test`.

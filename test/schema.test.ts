@@ -30,6 +30,7 @@ const makeStyleMatch = () => ({
   id: "0003-style-match",
   template: "style-match",
   style: "aggressive",
+  pieces: ["N", "R", "Q"],
   gms: [
     { gm: "Kasparov", displayName: "Garry Kasparov" },
     { gm: "Bronstein", displayName: "David Bronstein" },
@@ -97,6 +98,14 @@ describe("contentSchema", () => {
     const smBadGmsCount = makeStyleMatch();
     smBadGmsCount.gms = smBadGmsCount.gms.slice(0, 2);
     assert.equal(contentSchema.safeParse(smBadGmsCount).success, false);
+  });
+
+  it("lets asterisks colour words of the hook without counting them", () => {
+    const marked = makeBestMove();
+    marked.text.en.hook = `*${"c".repeat(52)}*`;
+    assert.equal(contentSchema.safeParse(marked).success, true);
+    marked.text.en.hook = "looks like a *blunder";
+    assert.equal(contentSchema.safeParse(marked).success, false);
   });
 
   it("rejects extra fields at every strict object level", () => {

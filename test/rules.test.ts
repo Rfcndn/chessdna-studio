@@ -33,6 +33,7 @@ const validStyleMatch = (id = "0003-style-match"): Of<"style-match"> => ({
   id,
   template: "style-match",
   style: "aggressive",
+  pieces: ["N", "R", "Q"],
   gms: [
     { gm: "Kasparov", displayName: "Garry Kasparov" },
     { gm: "Bronstein", displayName: "David Bronstein" },

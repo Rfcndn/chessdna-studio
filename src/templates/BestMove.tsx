@@ -1,13 +1,38 @@
-import { interpolate, useCurrentFrame } from "remotion";
+import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { Block } from "../components/Block.tsx";
-import { Board } from "../components/Board.tsx";
 import { Sound } from "../components/Sound.tsx";
 import { Hook, Stage, useRise } from "../components/Stage.tsx";
-import { mateIn, puzzlePlies } from "../lib/chess.ts";
+import { mateIn, placed, puzzlePlies } from "../lib/chess.ts";
 import type { BestMoveProps } from "../lib/resolve.ts";
 import { bestMoveTiming } from "../lib/timing.ts";
 import { strings } from "../strings.ts";
 import { color } from "../theme.ts";
+import { Board3D, BoardLights, MOVE_FRAMES, squareAt, type Side } from "../three/Board3D.tsx";
+import { mixViews, Studio3D, type View } from "../three/Studio3D.tsx";
+
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const sweep = Easing.bezier(0.6, 0, 0.12, 1);
+
+/** High enough to read the position, low enough to see the pieces stand. */
+const THINK: View = { target: [0, 0, 0.78], elevation: 63, azimuth: 0, distance: 25.8, fov: 37 };
+
+/** The direction from which the fewest pieces stand in front of `square`. */
+const clearestAngle = (fen: string, square: string, bottom: Side): number => {
+  const [hx, hz] = squareAt(square, bottom);
+  const others = placed(fen).filter((p) => p.square !== square).map((p) => squareAt(p.square, bottom));
+  let best = { angle: 0, cost: Infinity };
+  for (let angle = -64; angle <= 64; angle += 4) {
+    const a = (angle * Math.PI) / 180;
+    let cost = Math.abs(angle) * 0.002 + (Math.abs(angle) < 14 ? 0.15 : 0);
+    for (const [x, z] of others) {
+      const ahead = (x - hx) * Math.sin(a) + (z - hz) * Math.cos(a);
+      const aside = Math.abs((x - hx) * Math.cos(a) - (z - hz) * Math.sin(a));
+      if (ahead > 0 && ahead < 7.5) cost += Math.max(0, 1.15 - aside) * (1 + ahead * 0.2);
+    }
+    if (cost < best.cost) best = { angle, cost };
+  }
+  return best.angle;
+};
 
 export const BestMove: React.FC<BestMoveProps> = ({ lang, hook, puzzle, takeaway, endCard }) => {
   const frame = useCurrentFrame();
@@ -15,70 +40,103 @@ export const BestMove: React.FC<BestMoveProps> = ({ lang, hook, puzzle, takeaway
   const time = bestMoveTiming(puzzle.solution.length);
   const plies = puzzlePlies(puzzle);
   const solver = plies[1]!.color;
+  const last = plies.at(-1)!;
   const mate = mateIn(puzzle);
+  const king = mate ? placed(last.after).find((p) => p.code === `${solver === "w" ? "b" : "w"}K`)!.square : null;
 
-  const asked = useRise(time.thinkFrom - 12);
-  const explained = useRise(time.solved);
-  const left = interpolate(frame, [time.thinkFrom, time.solutionAt], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  // Opens on the piece that is about to move, ends on the final blow.
+  const [hx, hz] = squareAt(plies[1]!.from, solver);
+  const [ex, ez] = squareAt(king ?? last.to, solver);
+  const free = clearestAngle(plies[0]!.before, plies[1]!.from, solver);
+  const hero: View = { target: [hx, 0.75, hz], elevation: 13 + frame * 0.04, azimuth: free + (free > 0 ? -1 : 1) * frame * 0.14, distance: 7.2, fov: 37 };
+  const finale: View = { target: [ex * 0.64, 0, ez * 0.64 + 0.9], elevation: 40, azimuth: ex > 0 ? -18 : 18, distance: 14.5, fov: 37 };
+  const settled = time.plies.at(-1)! + MOVE_FRAMES;
+  const down = interpolate(frame, [30, 80], [0, 1], { ...clamp, easing: sweep });
+  const close = interpolate(frame, [settled - 10, settled + 34], [0, 1], { ...clamp, easing: sweep });
+  const view = mixViews(mixViews(hero, THINK, down), finale, close);
+
+  const asked = useRise(time.thinkFrom - 10);
+  const explained = useRise(settled + 12);
+  const left = interpolate(frame, [time.thinkFrom, time.solutionAt], [1, 0], clamp);
   const solving = frame >= time.solutionAt;
+  const tense = left < 0.4 ? 0.75 + 0.35 * Math.abs(Math.sin(frame * 0.2)) : 1;
 
   return (
-    <Stage endAt={time.endAt} endCard={endCard}>
+    <Stage endAt={time.endAt} endCard={endCard} accent={color.pink} flood={mate ? close : 0}>
+      <Studio3D view={view} fog={[14 + 10 * down, 24 + 40 * down]}>
+        <BoardLights />
+        <Board3D
+          plies={plies}
+          starts={time.plies}
+          solutionFrom={1}
+          bottom={solver}
+          left={solving ? 1 : left}
+          rimPower={(solving ? 1.1 : tense) * Math.max(0.25, down)}
+          spotlightAt={settled - 2}
+          focus={[last.to, ...(king ? [king] : [])]}
+          mated={king}
+        />
+      </Studio3D>
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #080c0ff0 0, #080c0fb8 330px, transparent 560px, transparent 1290px, #080c0fd9 1470px, #080c0f 1920px)" }} />
+      <div style={{ position: "absolute", inset: 0, opacity: close, background: "linear-gradient(180deg, transparent 1130px, #080c0ff0 1370px, #080c0f 1600px)" }} />
       <Hook>{hook}</Hook>
-      <Board plies={plies} starts={time.plies} solutionFrom={1} bottom={solver} top={420} left={72} size={936} />
 
       {!solving && (
-        <>
-          <div style={{ position: "absolute", top: 1380, left: 72, width: 936, height: 12, borderRadius: 6, background: color.raised, opacity: asked }}>
-            <div style={{ width: `${left * 100}%`, height: 12, borderRadius: 6, background: color.cyan }} />
+        <Block name="question" top={1392} height={148} style={{ opacity: asked, textAlign: "center" }}>
+          <div style={{ fontSize: 66, fontWeight: 800, lineHeight: 1.2, letterSpacing: "-0.015em" }}>
+            {mate ? t.mateIn(mate) : t.findBest}
           </div>
-          <Block name="question" top={1412} height={124} style={{ opacity: asked }}>
-            <div style={{ fontSize: 54, fontWeight: 700, lineHeight: 1.2 }}>
-              {solver === "w" ? t.whiteToMove : t.blackToMove}. {mate ? t.mateIn(mate) : t.findBest}.
-            </div>
-            <div style={{ fontSize: 38, fontWeight: 500, lineHeight: 1.4, color: color.dim }}>{t.rated(puzzle.rating)}</div>
-          </Block>
-        </>
+          <div style={{ fontSize: 42, fontWeight: 500, lineHeight: 1.4, color: color.dim }}>
+            {solver === "w" ? t.whiteToMove : t.blackToMove} · {t.rated(puzzle.rating)}
+          </div>
+        </Block>
       )}
 
-      {solving && frame < time.solved && (
-        <Block name="moves" top={1390} height={90} style={{ display: "flex", gap: 28, whiteSpace: "nowrap" }}>
-          {plies.slice(1).map((ply, i) => (
-            <span
-              key={i}
-              style={{
-                fontSize: 58,
-                lineHeight: "90px",
-                fontWeight: i % 2 ? 500 : 900,
-                color: i % 2 ? color.dim : color.cyan,
-                opacity: frame >= time.plies[i + 1]! ? 1 : 0,
-              }}
-            >
-              {ply.san}
-            </span>
-          ))}
+      {solving && (
+        <Block
+          name="moves"
+          top={1392}
+          height={100}
+          style={{ display: "flex", justifyContent: "center", gap: 30, whiteSpace: "nowrap", opacity: 1 - explained }}
+        >
+          {plies.slice(1).map((ply, i) => {
+            const shown = interpolate(frame, [time.plies[i + 1]!, time.plies[i + 1]! + 8], [0, 1], clamp);
+            return (
+              <span
+                key={i}
+                style={{
+                  fontSize: 76,
+                  lineHeight: "100px",
+                  fontWeight: i % 2 ? 500 : 850,
+                  color: i % 2 ? color.dim : color.cyan,
+                  textShadow: i % 2 ? undefined : `0 0 36px ${color.cyan}73`,
+                  opacity: shown,
+                  scale: String(1.25 - 0.25 * shown),
+                }}
+              >
+                {ply.san}
+              </span>
+            );
+          })}
         </Block>
       )}
 
       <Block
         name="takeaway"
-        top={1388}
-        height={136}
-        style={{ fontSize: 50, lineHeight: 1.3, fontWeight: 700, opacity: explained, textWrap: "balance" }}
+        top={1380}
+        height={150}
+        style={{ textAlign: "center", fontSize: 56, lineHeight: 1.25, fontWeight: 700, opacity: explained, textWrap: "balance" }}
       >
         {takeaway}
       </Block>
 
       {time.plies.map((at) => (
-        <Sound key={at} name="move" at={at + 6} />
+        <Sound key={at} name="move" at={at + MOVE_FRAMES - 3} />
       ))}
       {[90, 60, 30].map((before) => (
         <Sound key={before} name="tick" at={time.solutionAt - before} volume={0.6} />
       ))}
-      <Sound name="reveal" at={time.solved - 8} volume={0.7} />
+      <Sound name="reveal" at={settled} volume={0.7} />
     </Stage>
   );
 };
