@@ -67,7 +67,7 @@ export const StyleMatch: React.FC<StyleMatchProps> = ({ lang, hook, clues, style
       >
         {t.styles[style]}
       </Block>
-      <Block name="names" top={1244} height={290} left={330} width={678}>
+      <Block name="names" top={1236} height={304} left={330} width={678}>
         <div style={{ fontSize: 34, fontWeight: 500, color: color.dim, opacity: reveal, lineHeight: 1.3 }}>{t.playLikeThis}</div>
         {names.map((name, i) => (
           <Name key={name} index={i}>

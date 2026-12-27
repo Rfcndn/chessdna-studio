@@ -20,13 +20,13 @@ const Row: React.FC<{ index: number; label: string; value: number }> = ({ index,
     easing: easeOut,
   });
   return (
-    <Block name={label} top={FIRST_Y + index * ROW - 62} height={112} left={330} width={678} style={{ opacity: Math.min(1, p * 3) }}>
+    <Block name={label} top={FIRST_Y + index * ROW - 62} height={112} left={330} width={678} style={{ opacity: 0.35 + 0.65 * Math.min(1, p * 3) }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", height: 80 }}>
         <span style={{ fontSize: 46, fontWeight: 700, whiteSpace: "nowrap" }}>{label}</span>
-        <span style={{ fontSize: 68, fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{Math.round(value * p)}</span>
+        <span style={{ fontSize: 68, fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{frame < at ? "?" : Math.round(value * p)}</span>
       </div>
       <div style={{ height: 14, borderRadius: 7, background: color.raised }}>
-        <div style={{ height: 14, borderRadius: 7, width: `${Math.max(2, value * p)}%`, background: color.cyan }} />
+        <div style={{ height: 14, borderRadius: 7, width: `${value * p}%`, background: color.cyan }} />
       </div>
     </Block>
   );

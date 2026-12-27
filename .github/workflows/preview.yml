@@ -32,9 +32,10 @@ jobs:
             ids=$(git diff --name-only --diff-filter=d "$BASE"...HEAD -- content/queue | xargs -r -n1 basename -s .json)
           fi
           [ -z "$ids" ] && ids=$(ls content/queue | tail -3 | sed 's/\.json$//')
-          echo "ids=$(printf '%s\n' $ids | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+          echo "ids=$(printf '%s\n' $ids | jq -Rnc '[inputs | select(length > 0)]')" >> "$GITHUB_OUTPUT"
   render:
     needs: plan
+    if: needs.plan.outputs.ids != '[]'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
