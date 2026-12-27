@@ -78,7 +78,6 @@ jobs:
     environment: publish
     permissions:
       contents: write
-      issues: write
     env:
       GH_TOKEN: ${{ github.token }}
       KEY: ${{ needs.render.outputs.key }}
@@ -106,5 +105,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           node scripts/publish.ts send "$KEY" "post/$KEY.mp4" "$VIDEO_URL"
-      - if: failure()
-        run: gh issue create --title "Publishing $KEY failed" --body "See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  notify:
+    needs: [render, host, upload]
+    if: ${{ failure() && !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      KEY: ${{ needs.render.outputs.key }}
+    steps:
+      - run: gh issue create --title "Publishing ${KEY:-the next post} failed" --body "See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
