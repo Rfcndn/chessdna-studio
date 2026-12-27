@@ -10,7 +10,8 @@ Prepare next week's three posts for ChessDNA Studio. Read CLAUDE.md first.
      not give the solution away.
    - `gm-dna`: a well-known grandmaster without a video. Pick five traits with a
      spread of 25 or less, the most telling ones, highest first.
-   - `style-match`: a playstyle not used in the last two such posts. Clues are
+   - `style-match`: a well-known `gm` whose playstyle was not used in the last two
+     such posts. The video shows the app's style page with this grandmaster on top. Clues are
      habits a club player recognises in themselves. `pieces` names the 3D piece
      next to each clue; pick the one the clue is about.
    Hooks: up to 52 characters, concrete, no clickbait the video does not answer.

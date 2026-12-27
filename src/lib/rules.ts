@@ -1,5 +1,6 @@
 import { mateIn, puzzlePlies } from "./chess.ts";
 import { findGm, findPuzzle } from "./resolve.ts";
+import { styleScreen } from "./screens.ts";
 import type { Content } from "./schema.ts";
 import type { Lang } from "./types.ts";
 
@@ -15,6 +16,7 @@ export const problems = (queue: Content[], langs: Lang[]): string[] => {
   const found: string[] = [];
   const puzzlesSeen = new Map<string, string>();
   const gmsSeen = new Map<string, string>();
+  const matchesSeen = new Map<string, string>();
 
   for (const post of queue) {
     const report = (message: string) => found.push(`${post.id}: ${message}`);
@@ -41,6 +43,7 @@ export const problems = (queue: Content[], langs: Lang[]): string[] => {
           if (earlier) report(`${post.gm} already has a video: ${earlier}`);
           gmsSeen.set(post.gm, post.id);
           const gm = findGm(post.gm);
+          styleScreen(post.gm);
           if (!matches(post.gm, post.displayName)) report(`"${post.displayName}" does not match "${post.gm}"`);
           if (new Set(post.traits).size !== post.traits.length) report("a trait is listed twice");
           for (const trait of post.traits) {
@@ -50,12 +53,14 @@ export const problems = (queue: Content[], langs: Lang[]): string[] => {
           }
           break;
         }
-        case "style-match":
-          for (const { gm, displayName } of post.gms) {
-            const style = findGm(gm).style;
-            if (style !== post.style) report(`${gm} is ${style}, not ${post.style}`);
-            if (!matches(gm, displayName)) report(`"${displayName}" does not match "${gm}"`);
-          }
+        case "style-match": {
+          const earlier = matchesSeen.get(post.gm);
+          if (earlier) report(`the app screen of ${post.gm} was already shown in ${earlier}`);
+          matchesSeen.set(post.gm, post.id);
+          const { style } = findGm(post.gm);
+          const shown = styleScreen(post.gm).style;
+          if (shown !== style) report(`the app screen of ${post.gm} shows ${shown}, not ${style}`);
+        }
       }
     } catch (error) {
       report((error as Error).message);

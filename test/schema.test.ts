@@ -29,13 +29,8 @@ const makeGmDna = () => ({
 const makeStyleMatch = () => ({
   id: "0003-style-match",
   template: "style-match",
-  style: "aggressive",
   pieces: ["N", "R", "Q"],
-  gms: [
-    { gm: "Kasparov", displayName: "Garry Kasparov" },
-    { gm: "Bronstein", displayName: "David Bronstein" },
-    { gm: "Hikaru Nakamura", displayName: "Hikaru Nakamura" },
-  ],
+  gm: "Kasparov",
   text: { en: { hook: "Short hook", clues: ["Clue one", "Clue two", "Clue three"] } },
   post: { en: makePost() },
 });
@@ -95,9 +90,9 @@ describe("contentSchema", () => {
     smBadClue.text.en.clues = ["e".repeat(47), "f", "g"];
     assert.equal(contentSchema.safeParse(smBadClue).success, false);
 
-    const smBadGmsCount = makeStyleMatch();
-    smBadGmsCount.gms = smBadGmsCount.gms.slice(0, 2);
-    assert.equal(contentSchema.safeParse(smBadGmsCount).success, false);
+    const smBadPieces = makeStyleMatch();
+    smBadPieces.pieces = ["N", "R"];
+    assert.equal(contentSchema.safeParse(smBadPieces).success, false);
   });
 
   it("lets asterisks colour words of the hook without counting them", () => {
@@ -122,12 +117,6 @@ describe("contentSchema", () => {
     const badTextField = makeBestMove();
     (badTextField.text.en as Record<string, unknown>).extra = "nope";
     assert.equal(contentSchema.safeParse(badTextField).success, false);
-
-    const badGmEntry = makeStyleMatch();
-    const firstGm = badGmEntry.gms[0];
-    if (!firstGm) throw new Error("expected first gm");
-    (firstGm as Record<string, unknown>).extra = "nope";
-    assert.equal(contentSchema.safeParse(badGmEntry).success, false);
   });
 
   it("validates id format", () => {

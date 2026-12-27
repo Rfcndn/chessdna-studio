@@ -7,9 +7,9 @@ by one.
 
 | Template | What it shows |
 |---|---|
-| `best-move` | A puzzle, time to think, the solution |
-| `gm-dna` | Five measured traits of a grandmaster |
-| `style-match` | Three signs of a playstyle and who plays that way |
+| `best-move` | A puzzle, time to think, the solution, the app's review screen |
+| `gm-dna` | Five measured traits of a grandmaster, then that match in the app |
+| `style-match` | Three signs of a playstyle, then its card and grandmasters in the app |
 
 ## Commands
 
@@ -25,11 +25,27 @@ npm run render -- --sheet <post id>  # out/<id>.<lang>.mp4
 
 Setup of the accounts and the switch that starts publishing: [KURULUM.md](KURULUM.md) (Turkish).
 
+## Screens of the app
+
+The phone in the videos shows real screens, saved in `public/app/` and listed in
+`data/screens.json`. After a change to the app's design, make them again:
+
+```
+# in the ChessDNA repository
+SCREENS_ONLY='^(style/.*|home|games|stats|pieces|compare|review)$' flutter test tool/app_screens.dart
+# here
+python scripts/import-screens.py ../ChessDNA/build/app_screens
+```
+
+`SCREENS_LANG=tr` makes the Turkish ones, needed before `tr` goes into `config.json`.
+The player on them is an example; the matching is the app's own.
+
 ## Sources and licences
 
 - Code: GPL v3.
 - Puzzles: [Lichess open database](https://database.lichess.org/) (CC0).
 - Grandmaster numbers: the profiles bundled with ChessDNA.
-- 3D pieces, board and helix: built in code (`src/three/`), no models.
+- App screens: ChessDNA (GPL v3) with public Lichess games of the bot maia1, names replaced.
+- 3D pieces, board, phone and helix: built in code (`src/three/`), no models.
 - Font: Archivo (SIL OFL 1.1). Sounds: `scripts/make-sfx.ts`.
 - [Remotion](https://www.remotion.dev/docs/license) has its own licence, free for individuals and teams of up to three.

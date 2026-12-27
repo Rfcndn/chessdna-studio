@@ -25,15 +25,19 @@ export const gmDnaTiming = (() => {
   const firstRow = 48;
   const step = 42;
   const styleAt = firstRow + 5 * step + 12;
-  const endAt = styleAt + 105;
-  return { firstRow, step, styleAt, endAt, total: endAt + END_CARD_FRAMES };
+  /** The row of this grandmaster comes out of the app. */
+  const rowAt = styleAt + 26;
+  const endAt = styleAt + 125;
+  return { firstRow, step, styleAt, rowAt, endAt, total: endAt + END_CARD_FRAMES };
 })();
 
 export const styleMatchTiming = (() => {
   const firstClue = 54;
   const step = 60;
   const revealAt = firstClue + 3 * step + 6;
-  const namesAt = revealAt + 40;
-  const endAt = namesAt + 100;
-  return { firstClue, step, revealAt, namesAt, endAt, total: endAt + END_CARD_FRAMES };
+  /** The card comes out of the app, then the three grandmasters. */
+  const cardAt = revealAt + 30;
+  const namesAt = revealAt + 68;
+  const endAt = namesAt + 106;
+  return { firstClue, step, revealAt, cardAt, namesAt, endAt, total: endAt + END_CARD_FRAMES };
 })();

@@ -3,10 +3,12 @@ import { Block } from "../components/Block.tsx";
 import { Sound } from "../components/Sound.tsx";
 import { easeOut, Hook, Stage, useRise } from "../components/Stage.tsx";
 import type { GmDnaProps } from "../lib/resolve.ts";
+import { screenFile, screens, type StyleScreen } from "../lib/screens.ts";
 import { gmDnaTiming as time } from "../lib/timing.ts";
 import { strings } from "../strings.ts";
 import { color, styleColor } from "../theme.ts";
-import { FLAT, Helix3D, HelixLights } from "../three/Helix3D.tsx";
+import { FLAT, Helix3D, HelixLights, toX, toY } from "../three/Helix3D.tsx";
+import { Phone3D, ScreenCard, useScreen } from "../three/Phone3D.tsx";
 import { Studio3D } from "../three/Studio3D.tsx";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -55,11 +57,52 @@ const Row: React.FC<{ index: number; label: string; value: number }> = ({ index,
   );
 };
 
-export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, traits, takeaway, endCard }) => {
+/** The phone, and the row with this grandmaster once it floats in front. */
+const PHONE = { x: 540, y: 1300, scale: 1.86 };
+const ROW_CARD = { y: 1262, scale: 2.72 };
+
+const AppMatch: React.FC<{ screen: StyleScreen; file: string }> = ({ screen, file }) => {
+  const frame = useCurrentFrame();
+  const texture = useScreen(file);
+  const rise = useRise(time.styleAt, 34);
+  const out = useRise(time.rowAt, 26);
+  if (!texture) return null;
+  const row = screen.rows[0]!;
+  const sway = Math.sin((frame - time.styleAt) * 0.035);
+  const phoneY = PHONE.y + (1 - rise) * 1500;
+  const homeY = phoneY + (row[1] + row[3] / 2 - screens.height / 2) * PHONE.scale;
+  const z = 0.3 + 1.2 * out;
+  return (
+    <>
+      <Phone3D
+        screen={texture}
+        light={1 - 0.25 * out}
+        position={[toX(PHONE.x), toY(phoneY), -1]}
+        rotation={[-0.5 * (1 - rise), 0.9 * (1 - rise) + 0.09 * sway * rise, -0.12 * (1 - rise)]}
+        scale={(PHONE.scale / 100) * (1 + 1 / FLAT.distance)}
+      />
+      {out > 0 && (
+        <ScreenCard
+          screen={texture}
+          box={row}
+          lift={out}
+          position={[0, toY(homeY + (ROW_CARD.y - homeY) * out), z]}
+          rotation={[0.3 * Math.sin(Math.PI * out), 0.05 * sway, 0]}
+          scale={((PHONE.scale + (ROW_CARD.scale - PHONE.scale) * out) / 100) * (1 - z / FLAT.distance)}
+        />
+      )}
+    </>
+  );
+};
+
+export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, screen, traits, takeaway, endCard }) => {
   const frame = useCurrentFrame();
   const t = strings[lang];
   const styled = useRise(time.styleAt);
+  const summed = useRise(time.rowAt + 12);
   const accent = styleColor[style];
+  // The numbers make room for the app.
+  const gone = useRise(time.styleAt, 18);
   const drift = interpolate(frame, [0, time.endAt], [0, 1], clamp);
 
   return (
@@ -69,6 +112,7 @@ export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, traits, t
         style={{
           position: "absolute",
           inset: 0,
+          opacity: 1 - 0.85 * gone,
           maskImage:
             "linear-gradient(180deg, transparent 530px, #000 610px, #000 1270px, rgb(0 0 0 / 0.08) 1345px, rgb(0 0 0 / 0.08) 1530px, rgb(0 0 0 / 0.3) 1650px, transparent 1880px)",
         }}
@@ -91,34 +135,37 @@ export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, traits, t
       <Hook>{hook}</Hook>
       <Block name="name" top={426} height={110}>
         <div style={{ fontSize: 52, fontWeight: 750, lineHeight: 1.15, color: color.cyan }}>{name}</div>
-        <div style={{ fontSize: 34, fontWeight: 500, lineHeight: 1.4, color: color.dim }}>{t.scale}</div>
+        <div style={{ fontSize: 34, fontWeight: 500, lineHeight: 1.4, color: color.dim, opacity: 1 - gone }}>{t.scale}</div>
       </Block>
 
-      {traits.map((trait, i) => (
-        <Row key={trait.key} index={i} label={t.features[trait.key] ?? trait.key} value={trait.value} />
-      ))}
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - gone, translate: `0 ${-90 * gone}px` }}>
+        {traits.map((trait, i) => (
+          <Row key={trait.key} index={i} label={t.features[trait.key] ?? trait.key} value={trait.value} />
+        ))}
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          maskImage: "linear-gradient(180deg, transparent 490px, #000 530px, #000 1345px, rgb(0 0 0 / 0.05) 1415px, rgb(0 0 0 / 0.05) 1560px, transparent 1900px)",
+        }}
+      >
+        {gone > 0 && (
+          <Studio3D view={FLAT} reflections={0.9}>
+            <HelixLights />
+            <AppMatch screen={screen} file={screenFile(screen.file, lang)} />
+          </Studio3D>
+        )}
+      </div>
 
-      <Block name="style and takeaway" top={1330} height={210} style={{ opacity: styled, translate: `0 ${(1 - styled) * 40}px` }}>
-        <div
-          style={{
-            fontSize: 76,
-            fontWeight: 850,
-            lineHeight: 1.15,
-            color: accent,
-            letterSpacing: "-0.02em",
-            whiteSpace: "nowrap",
-            textShadow: `0 0 50px ${accent}80`,
-          }}
-        >
-          {t.styles[style]}
-        </div>
-        <div style={{ fontSize: 46, fontWeight: 550, lineHeight: 1.28, textWrap: "balance" }}>{takeaway}</div>
+      <Block name="takeaway" top={1408} height={132} style={{ opacity: summed, translate: `0 ${(1 - summed) * 40}px` }}>
+        <div style={{ fontSize: 50, fontWeight: 650, lineHeight: 1.28, textAlign: "center", textWrap: "balance" }}>{takeaway}</div>
       </Block>
 
       {traits.map((trait, i) => (
         <Sound key={trait.key} name="tick" at={time.firstRow + i * time.step} />
       ))}
-      <Sound name="reveal" at={time.styleAt} volume={0.7} />
+      <Sound name="reveal" at={time.rowAt} volume={0.7} />
     </Stage>
   );
 };

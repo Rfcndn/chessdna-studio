@@ -1,13 +1,8 @@
 {
   "id": "0003-aggressive-style",
   "template": "style-match",
-  "style": "aggressive",
   "pieces": ["N", "R", "Q"],
-  "gms": [
-    { "gm": "Hikaru Nakamura", "displayName": "Hikaru Nakamura" },
-    { "gm": "Alireza Firouzja", "displayName": "Alireza Firouzja" },
-    { "gm": "Alexei Shirov", "displayName": "Alexei Shirov" }
-  ],
+  "gm": "Kasparov",
   "text": {
     "en": {
       "hook": "3 signs you play like *Kasparov*",

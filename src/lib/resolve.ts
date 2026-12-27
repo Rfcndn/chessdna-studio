@@ -2,6 +2,7 @@ import config from "../../config.json" with { type: "json" };
 import gmData from "../../data/gms.json" with { type: "json" };
 import puzzleData from "../../data/puzzles.json" with { type: "json" };
 import type { Content } from "./schema.ts";
+import { styleScreen, type StyleScreen } from "./screens.ts";
 import type { Gm, Lang, Puzzle, StyleKey } from "./types.ts";
 
 export const gms = gmData.gms as Gm[];
@@ -15,8 +16,9 @@ export type GmDnaProps = Common & {
   style: StyleKey;
   traits: { key: string; value: number }[];
   takeaway: string;
+  screen: StyleScreen;
 };
-export type StyleMatchProps = Common & { clues: string[]; pieces: ("K" | "Q" | "R" | "B" | "N" | "P")[]; style: StyleKey; names: string[] };
+export type StyleMatchProps = Common & { clues: string[]; pieces: ("K" | "Q" | "R" | "B" | "N" | "P")[]; screen: StyleScreen };
 
 export type Resolved =
   | { composition: "best-move"; props: BestMoveProps }
@@ -64,6 +66,7 @@ export const resolve = (content: Content, lang: Lang): Resolved => {
           ...wording(content.text, lang),
           name: content.displayName,
           style: gm.style,
+          screen: styleScreen(content.gm),
           traits: content.traits.map((key) => {
             const value = gm.traits[key];
             if (value === undefined) throw new Error(`Unknown trait "${key}"`);
@@ -79,9 +82,8 @@ export const resolve = (content: Content, lang: Lang): Resolved => {
           lang,
           endCard,
           ...wording(content.text, lang),
-          style: content.style,
           pieces: content.pieces,
-          names: content.gms.map((g) => g.displayName),
+          screen: styleScreen(content.gm),
         },
       };
   }

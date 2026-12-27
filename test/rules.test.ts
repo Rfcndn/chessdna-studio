@@ -32,13 +32,8 @@ const validGmDna = (id = "0002-gm-dna"): Of<"gm-dna"> => ({
 const validStyleMatch = (id = "0003-style-match"): Of<"style-match"> => ({
   id,
   template: "style-match",
-  style: "aggressive",
   pieces: ["N", "R", "Q"],
-  gms: [
-    { gm: "Kasparov", displayName: "Garry Kasparov" },
-    { gm: "Bronstein", displayName: "David Bronstein" },
-    { gm: "Hikaru Nakamura", displayName: "Hikaru Nakamura" },
-  ],
+  gm: "Kasparov",
   text: {
     en: {
       hook: "Guess the attacking style",
@@ -77,19 +72,17 @@ describe("problems", () => {
     assert.match(found[0] ?? "", /0001-carlsen: queen_usage is not consistent for Magnus Carlsen \(spread 49\)/);
   });
 
-  it("flags wrong style in style-match", () => {
-    const base = validStyleMatch("0001-style");
-    const post: Content = {
-      ...base,
-      gms: [
-        { gm: "Kasparov", displayName: "Garry Kasparov" },
-        { gm: "Bronstein", displayName: "David Bronstein" },
-        { gm: "Karpov", displayName: "Anatoly Karpov" },
-      ],
-    };
-    const found = problems([post], ["en"]);
-    assert.equal(found.length, 1);
-    assert.match(found[0] ?? "", /0001-style: Karpov is defensive, not aggressive/);
+  it("flags an app screen that was already shown", () => {
+    const found = problems([validStyleMatch("0001-a"), validStyleMatch("0002-b")], ["en"]);
+    assert.deepEqual(found, ["0002-b: the app screen of Kasparov was already shown in 0001-a"]);
+  });
+
+  it("flags a grandmaster without an app screen or with another style on it", () => {
+    const unknown = problems([{ ...validStyleMatch("0001-a"), gm: "Nobody" }], ["en"]);
+    assert.equal(unknown.length, 1);
+    assert.match(unknown[0] ?? "", /0001-a: "Nobody" is not in data\/gms.json/);
+    const universal = problems([{ ...validStyleMatch("0001-a"), gm: "Magnus Carlsen" }], ["en"]);
+    assert.deepEqual(universal, ["0001-a: the app screen of Magnus Carlsen shows defensive, not universal"]);
   });
 
   it("flags mismatched displayName", () => {
@@ -97,19 +90,6 @@ describe("problems", () => {
     const dnaFound = problems([dnaPost], ["en"]);
     assert.equal(dnaFound.length, 1);
     assert.match(dnaFound[0] ?? "", /0001-dna: "Garry Kasparov" does not match "Adams"/);
-
-    const styleBase = validStyleMatch("0002-style");
-    const stylePost: Content = {
-      ...styleBase,
-      gms: [
-        { gm: "Kasparov", displayName: "Anatoly Karpov" },
-        { gm: "Bronstein", displayName: "David Bronstein" },
-        { gm: "Hikaru Nakamura", displayName: "Hikaru Nakamura" },
-      ],
-    };
-    const styleFound = problems([stylePost], ["en"]);
-    assert.equal(styleFound.length, 1);
-    assert.match(styleFound[0] ?? "", /0002-style: "Anatoly Karpov" does not match "Kasparov"/);
   });
 
   it("flags missing language text", () => {

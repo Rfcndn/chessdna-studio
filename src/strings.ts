@@ -9,7 +9,8 @@ type Strings = {
   mateIn: (n: number) => string;
   rated: (n: number) => string;
   scale: string;
-  playLikeThis: string;
+  /** End card of a video about a move, next to the app's review screen. */
+  reviewLine: string;
 };
 
 /** Wording follows the app, so a viewer meets the same names after installing. */
@@ -42,7 +43,7 @@ export const strings: Record<Lang, Strings> = {
     mateIn: (n) => `Mate in ${n}`,
     rated: (n) => `Rated ${n}`,
     scale: "Percentile among 125 grandmasters",
-    playLikeThis: "They play like this too",
+    reviewLine: "Find the blunders in your own games",
   },
   tr: {
     styles: {
@@ -72,6 +73,6 @@ export const strings: Record<Lang, Strings> = {
     mateIn: (n) => `${n} hamlede mat`,
     rated: (n) => `Zorluk ${n}`,
     scale: "125 büyükusta arasındaki yüzdelik dilim",
-    playLikeThis: "Onlar da böyle oynuyor",
+    reviewLine: "Kendi oyunlarındaki hataları bul",
   },
 };

@@ -24,13 +24,8 @@ export const samples = {
   styleMatch: {
     id: "0000-sample-style-match",
     template: "style-match",
-    style: "aggressive",
     pieces: ["N", "Q", "B"],
-    gms: [
-      { gm: "Kasparov", displayName: "Garry Kasparov" },
-      { gm: "Alexei Shirov", displayName: "Alexei Shirov" },
-      { gm: "Anderssen", displayName: "Adolf Anderssen" },
-    ],
+    gm: "Alexei Shirov",
     text: { en: { hook: "Which grandmaster do you play like?", clues: ["You attack first", "You keep queens on", "You love a mess"] } },
     post,
   } satisfies Of<"style-match">,

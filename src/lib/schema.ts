@@ -8,7 +8,6 @@ const hook = z
   .min(1)
   .refine((s) => s.replaceAll("*", "").length <= 52, "at most 52 characters")
   .refine((s) => s.split("*").length % 2 === 1, "an asterisk is not closed");
-const style = z.enum(["aggressive", "positional", "defensive", "endgame", "universal"]);
 
 /** One wording per language; English is required, Turkish can be added later. */
 const perLang = <T extends z.ZodType>(shape: T) =>
@@ -45,8 +44,8 @@ export const gmDna = z.strictObject({
 export const styleMatch = z.strictObject({
   ...base,
   template: z.literal("style-match"),
-  style,
-  gms: z.array(z.strictObject({ gm: z.string(), displayName: line(28) })).length(3),
+  /** Name in data/screens.json: the viewer's closest match on the app screen shown. */
+  gm: z.string(),
   /** The piece that stands next to each clue. */
   pieces: z.array(z.enum(["K", "Q", "R", "B", "N", "P"])).length(3),
   text: perLang(z.strictObject({ hook, clues: z.array(line(46)).length(3) })),
