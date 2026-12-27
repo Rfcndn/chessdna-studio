@@ -10,17 +10,15 @@ import { color, styleColor } from "../theme.ts";
 
 const Clue: React.FC<{ index: number; children: string }> = ({ index, children }) => {
   const p = useRise(time.firstClue + index * time.step);
+  const box = { top: 485 + index * 190, height: 150, left: 330, width: 678 };
+  const type = { fontSize: 56, lineHeight: 1.25, fontWeight: 700, alignContent: "center", textWrap: "balance" } as const;
   return (
-    <Block
-      name={`clue ${index + 1}`}
-      top={500 + index * 190}
-      height={150}
-      left={330}
-      width={678}
-      style={{ fontSize: 56, lineHeight: 1.25, fontWeight: 700, opacity: p, translate: `${(1 - p) * 60}px 0`, textWrap: "balance" }}
-    >
-      {children}
-    </Block>
+    <>
+      <div style={{ position: "absolute", ...box, ...type, color: color.dim, opacity: 0.5 * (1 - p) }}>?</div>
+      <Block name={`clue ${index + 1}`} {...box} style={{ ...type, opacity: p, translate: `${(1 - p) * 60}px 0` }}>
+        {children}
+      </Block>
+    </>
   );
 };
 

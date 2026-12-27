@@ -73,16 +73,22 @@ export const Hook: React.FC<{ children: string }> = ({ children }) => (
 type Props = { endAt: number; endCard: { line: string; action: string }; children: ReactNode };
 
 /** Background, brand row and end card shared by every video. */
-export const Stage: React.FC<Props> = ({ endAt, endCard, children }) => (
-  <AbsoluteFill style={{ background: color.bg, color: color.text, fontFamily: FONT }}>
-    <div style={{ position: "absolute", top: 130, left: 72 }}>
-      <Wordmark size={40} />
-    </div>
-    <Sequence durationInFrames={endAt + 14} layout="none">
-      {children}
-    </Sequence>
-    <Sequence from={endAt} layout="none">
-      <EndCard {...endCard} />
-    </Sequence>
-  </AbsoluteFill>
-);
+export const Stage: React.FC<Props> = ({ endAt, endCard, children }) => {
+  // The video leaves before the end card arrives, so their texts never overlap.
+  const leaving = interpolate(useCurrentFrame(), [endAt - 8, endAt], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ background: color.bg, color: color.text, fontFamily: FONT }}>
+      <Sequence durationInFrames={endAt} layout="none">
+        <AbsoluteFill style={{ opacity: leaving }}>
+          <div style={{ position: "absolute", top: 130, left: 72 }}>
+            <Wordmark size={40} />
+          </div>
+          {children}
+        </AbsoluteFill>
+      </Sequence>
+      <Sequence from={endAt} layout="none">
+        <EndCard {...endCard} />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};

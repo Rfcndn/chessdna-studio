@@ -3,9 +3,9 @@
   "template": "style-match",
   "style": "aggressive",
   "gms": [
-    { "gm": "Kasparov", "displayName": "Garry Kasparov" },
-    { "gm": "Alexei Shirov", "displayName": "Alexei Shirov" },
-    { "gm": "Hikaru Nakamura", "displayName": "Hikaru Nakamura" }
+    { "gm": "Hikaru Nakamura", "displayName": "Hikaru Nakamura" },
+    { "gm": "Alireza Firouzja", "displayName": "Alireza Firouzja" },
+    { "gm": "Alexei Shirov", "displayName": "Alexei Shirov" }
   ],
   "text": {
     "en": {
