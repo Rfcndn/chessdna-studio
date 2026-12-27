@@ -1,0 +1,20 @@
+{
+  "id": "0002-kasparov-dna",
+  "template": "gm-dna",
+  "gm": "Kasparov",
+  "displayName": "Garry Kasparov",
+  "traits": ["queen_usage", "opening_flexibility", "sharpness", "knight_outposts", "prophylaxis"],
+  "text": {
+    "en": {
+      "hook": "Why was Kasparov so hard to face?",
+      "takeaway": "A busy queen, sharp middlegames and few quiet moves."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Garry Kasparov's chess DNA in five numbers",
+      "description": "We measured how 125 grandmasters play and placed Kasparov among them. Which number surprises you?",
+      "tags": ["chess", "kasparov", "grandmaster", "chessdna"]
+    }
+  }
+}

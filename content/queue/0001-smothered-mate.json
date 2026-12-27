@@ -1,0 +1,18 @@
+{
+  "id": "0001-smothered-mate",
+  "template": "best-move",
+  "puzzleId": "BzhuP",
+  "text": {
+    "en": {
+      "hook": "This queen move looks like a blunder",
+      "takeaway": "Smothered mate. The king is trapped by its own pieces."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "This queen move looks like a blunder. It is mate in 2",
+      "description": "Black gives up the queen and mates with a lone knight. Did you see it before the timer ran out?",
+      "tags": ["chess", "chesspuzzle", "chesstactics", "smotheredmate"]
+    }
+  }
+}

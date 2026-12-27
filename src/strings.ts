@@ -1,0 +1,77 @@
+import type { Lang, StyleKey } from "./lib/types.ts";
+
+type Strings = {
+  styles: Record<StyleKey, string>;
+  features: Record<string, string>;
+  whiteToMove: string;
+  blackToMove: string;
+  findBest: string;
+  mateIn: (n: number) => string;
+  rated: (n: number) => string;
+  scale: string;
+  playLikeThis: string;
+};
+
+/** Wording follows the app, so a viewer meets the same names after installing. */
+export const strings: Record<Lang, Strings> = {
+  en: {
+    styles: {
+      aggressive: "Aggressive Tactician",
+      positional: "Positional Strategist",
+      defensive: "Defensive Master",
+      universal: "Universal Player",
+      endgame: "Endgame Virtuoso",
+    },
+    features: {
+      sharpness: "Sharpness",
+      complexity: "Complexity",
+      prophylaxis: "Prophylaxis",
+      center_character: "Closed centre",
+      flank_bias: "Flank play",
+      bishop_bias: "Bishops over knights",
+      queen_usage: "Queen activity",
+      knight_outposts: "Knight outposts",
+      bishop_style: "Bishop activity",
+      rook_style: "Rook activity",
+      opening_flexibility: "Opening variety",
+      endgame_transition: "Early endgames",
+    },
+    whiteToMove: "White to move",
+    blackToMove: "Black to move",
+    findBest: "Find the best move",
+    mateIn: (n) => `Mate in ${n}`,
+    rated: (n) => `Rated ${n}`,
+    scale: "Percentile among 125 grandmasters",
+    playLikeThis: "They play like this too",
+  },
+  tr: {
+    styles: {
+      aggressive: "Agresif Taktikçi",
+      positional: "Pozisyonel Stratejist",
+      defensive: "Savunma Ustası",
+      universal: "Evrensel Oyuncu",
+      endgame: "Oyun Sonu Virtüözü",
+    },
+    features: {
+      sharpness: "Keskinlik",
+      complexity: "Karmaşıklık",
+      prophylaxis: "Profilaksi",
+      center_character: "Kapalı merkez",
+      flank_bias: "Kanat oyunu",
+      bishop_bias: "Fil mi at mı",
+      queen_usage: "Vezir aktivitesi",
+      knight_outposts: "At karakolları",
+      bishop_style: "Fil aktivitesi",
+      rook_style: "Kale aktivitesi",
+      opening_flexibility: "Açılış çeşitliliği",
+      endgame_transition: "Erken oyun sonu",
+    },
+    whiteToMove: "Hamle beyazda",
+    blackToMove: "Hamle siyahta",
+    findBest: "En iyi hamleyi bul",
+    mateIn: (n) => `${n} hamlede mat`,
+    rated: (n) => `Zorluk ${n}`,
+    scale: "125 büyükusta arasındaki yüzdelik dilim",
+    playLikeThis: "Onlar da böyle oynuyor",
+  },
+};

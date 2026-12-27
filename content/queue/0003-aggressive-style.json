@@ -1,0 +1,23 @@
+{
+  "id": "0003-aggressive-style",
+  "template": "style-match",
+  "style": "aggressive",
+  "gms": [
+    { "gm": "Kasparov", "displayName": "Garry Kasparov" },
+    { "gm": "Alexei Shirov", "displayName": "Alexei Shirov" },
+    { "gm": "Hikaru Nakamura", "displayName": "Hikaru Nakamura" }
+  ],
+  "text": {
+    "en": {
+      "hook": "3 signs you play like Kasparov",
+      "clues": ["You would rather attack than trade", "You play for the initiative", "Your queen heads for their king"]
+    }
+  },
+  "post": {
+    "en": {
+      "title": "3 signs you play like Kasparov",
+      "description": "Three out of three? Tell us which grandmaster you think you play like.",
+      "tags": ["chess", "chessplayer", "kasparov", "chessdna"]
+    }
+  }
+}

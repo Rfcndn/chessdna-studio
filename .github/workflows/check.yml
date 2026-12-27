@@ -1,0 +1,25 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  code:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm run check
+      - run: npm test
+  chess:
+    name: Solutions against Stockfish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq stockfish > /dev/null
+      - run: npm run verify
+        env:
+          STOCKFISH: /usr/games/stockfish

@@ -1,0 +1,26 @@
+name: Set up the studio
+description: Node, packages and, for rendering, a browser.
+inputs:
+  render:
+    description: Also prepare the browser and ffmpeg
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: npm
+    - run: npm ci --no-audit --no-fund
+      shell: bash
+    - if: inputs.render == 'true'
+      uses: actions/cache@v6
+      with:
+        path: node_modules/.remotion
+        key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+    - if: inputs.render == 'true'
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0t64 libxkbcommon0 libgbm1 libasound2t64 libcups2t64 libpango-1.0-0 libcairo2 libxcomposite1 libxdamage1 libxrandr2 > /dev/null
+        npx remotion browser ensure
+      shell: bash

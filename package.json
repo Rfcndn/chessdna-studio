@@ -1,0 +1,31 @@
+{
+  "name": "chessdna-studio",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "check": "tsc --noEmit && node scripts/validate.ts",
+    "verify": "node scripts/verify-chess.ts",
+    "test": "node --test test/*.test.ts",
+    "render": "node scripts/render.ts",
+    "publish-post": "node scripts/publish.ts",
+    "youtube-auth": "node scripts/youtube-auth.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/layout-utils": "4.0.551",
+    "chess.js": "1.4.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.551",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.2.0",
+    "typescript": "^5.9.0"
+  }
+}

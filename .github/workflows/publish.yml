@@ -1,0 +1,110 @@
+# Renders the next approved post and uploads it. A dry run stops after rendering.
+name: Publish
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only render, upload nothing
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      dry_run:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    outputs:
+      key: ${{ steps.pick.outputs.key }}
+      platforms: ${{ steps.pick.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: ./.github/actions/setup
+        with:
+          render: "true"
+      - run: npm run check
+      - id: pick
+        env:
+          PUBLISH_PLATFORMS: ${{ vars.PUBLISH_PLATFORMS }}
+        run: node scripts/publish.ts pick
+      - if: steps.pick.outputs.id != ''
+        env:
+          ID: ${{ steps.pick.outputs.id }}
+          KEY: ${{ steps.pick.outputs.key }}
+        run: |
+          npm run render -- "$ID"
+          mkdir -p site post
+          cp "out/$KEY.mp4" "site/$KEY.mp4"
+          mv "out/$KEY.mp4" caption.txt post/
+          { echo "### $KEY"; echo '```'; cat post/caption.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.pick.outputs.id != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: post
+          path: post
+          retention-days: 14
+      - if: ${{ !inputs.dry_run && contains(steps.pick.outputs.platforms, 'instagram') }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # Instagram downloads the video from a public address.
+  host:
+    needs: render
+    if: ${{ !inputs.dry_run && contains(needs.render.outputs.platforms, 'instagram') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    outputs:
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  upload:
+    needs: [render, host]
+    if: ${{ !cancelled() && !inputs.dry_run && needs.render.result == 'success' && needs.host.result != 'failure' && needs.render.outputs.platforms != '' }}
+    runs-on: ubuntu-24.04
+    environment: publish
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEY: ${{ needs.render.outputs.key }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          name: post
+          path: post
+      # Also the TikTok kit: video and text to post by hand from the phone.
+      - run: gh release view "post-$KEY" > /dev/null 2>&1 || gh release create "post-$KEY" "post/$KEY.mp4" --title "$KEY" --notes-file post/caption.txt
+      - env:
+          VIDEO_URL: ${{ needs.host.outputs.url }}${{ needs.render.outputs.key }}.mp4
+          PUBLISH_PLATFORMS: ${{ vars.PUBLISH_PLATFORMS }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/publish.ts send "$KEY" "post/$KEY.mp4" "$VIDEO_URL"
+      - if: failure()
+        run: gh issue create --title "Publishing $KEY failed" --body "See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

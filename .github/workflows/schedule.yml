@@ -1,0 +1,18 @@
+# The switch of the whole automation. It is disabled until the owner starts it:
+#   gh workflow enable schedule.yml
+name: Schedule
+on:
+  schedule:
+    # Monday, Wednesday, Friday 16:17 UTC (19:17 in Türkiye).
+    - cron: "17 16 * * 1,3,5"
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+jobs:
+  publish:
+    uses: ./.github/workflows/publish.yml
+    with:
+      dry_run: false
+    secrets: inherit

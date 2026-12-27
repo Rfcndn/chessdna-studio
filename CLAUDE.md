@@ -1,0 +1,16 @@
+# ChessDNA Studio
+
+Short vertical videos for the ChessDNA app. Posts live in `content/queue/`,
+one JSON per post, published in file name order. Schema: `src/lib/schema.ts`.
+
+- A post states only what `data/gms.json` and `data/puzzles.json` support.
+  Trait numbers are percentiles among 125 grandmasters, not skill ratings.
+- Never edit `content/published.json`, `data/`, or a post already listed in it.
+- Never push to `main`, merge, enable workflows or run Publish. Open a pull request.
+- No photos, no Lichess or Chess.com logos, no wording that suggests they endorse us.
+- The app is in beta: do not write that it is on Google Play. `config.json` holds
+  the call to action; the owner changes `stage` to `live` on release day.
+- English is required, `tr` is optional. The language list is in `config.json`.
+- Text that does not fit stops the render. Shorten the text, not the font.
+
+Before a pull request: `npm run check && npm test`.
