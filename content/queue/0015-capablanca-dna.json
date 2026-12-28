@@ -1,0 +1,31 @@
+{
+  "id": "0015-capablanca-dna",
+  "template": "gm-dna",
+  "gm": "Capablanca",
+  "displayName": "José Raúl Capablanca",
+  "traits": [
+    "rook_style",
+    "endgame_transition",
+    "prophylaxis",
+    "sharpness",
+    "complexity"
+  ],
+  "text": {
+    "en": {
+      "hook": "How did *Capablanca* make it look easy?",
+      "takeaway": "Active rooks, few complications and an early endgame."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Capablanca's chess DNA in five numbers",
+      "description": "We measured how 125 grandmasters play. Almost all of them play sharper games than Capablanca. Is simple chess the hardest chess?",
+      "tags": [
+        "chess",
+        "capablanca",
+        "worldchampion",
+        "chessdna"
+      ]
+    }
+  }
+}

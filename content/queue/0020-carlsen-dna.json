@@ -1,0 +1,31 @@
+{
+  "id": "0020-carlsen-dna",
+  "template": "gm-dna",
+  "gm": "Magnus Carlsen",
+  "displayName": "Magnus Carlsen",
+  "traits": [
+    "prophylaxis",
+    "rook_style",
+    "center_character",
+    "bishop_style",
+    "endgame_transition"
+  ],
+  "text": {
+    "en": {
+      "hook": "Why does *Carlsen* rarely lose?",
+      "takeaway": "He stops your ideas first and keeps every piece active."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Magnus Carlsen's chess DNA in five numbers",
+      "description": "We measured how 125 grandmasters play. Only a few prevent more than Carlsen does. Which number surprises you?",
+      "tags": [
+        "chess",
+        "magnuscarlsen",
+        "grandmaster",
+        "chessdna"
+      ]
+    }
+  }
+}

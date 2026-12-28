@@ -1,0 +1,39 @@
+{
+  "id": "0016-botvinnik-bronstein",
+  "template": "versus",
+  "gms": [
+    {
+      "gm": "Botvinnik",
+      "displayName": "Mikhail Botvinnik"
+    },
+    {
+      "gm": "Bronstein",
+      "displayName": "David Bronstein"
+    }
+  ],
+  "traits": [
+    "sharpness",
+    "queen_usage",
+    "prophylaxis",
+    "complexity",
+    "opening_flexibility"
+  ],
+  "text": {
+    "en": {
+      "hook": "Their title match *ended 12-12*",
+      "takeaway": "Botvinnik keeps control. Bronstein looks for tension."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Botvinnik vs Bronstein: opposite styles, same score",
+      "description": "The 1951 world championship match ended 12-12, and Botvinnik kept the title. Whose games would you rather play?",
+      "tags": [
+        "chess",
+        "botvinnik",
+        "chesshistory",
+        "chessdna"
+      ]
+    }
+  }
+}

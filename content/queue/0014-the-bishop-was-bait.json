@@ -1,0 +1,23 @@
+{
+  "id": "0014-the-bishop-was-bait",
+  "template": "best-move",
+  "puzzleId": "KeplQ",
+  "text": {
+    "en": {
+      "hook": "Black just took a bishop. *Big mistake*",
+      "takeaway": "Queen for a pawn. Then the rooks finish on the h-file."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Black just took a bishop. Big mistake",
+      "description": "White has a forced mate in 3. Did you find the first move, or did you want to save the queen?",
+      "tags": [
+        "chess",
+        "chesspuzzle",
+        "chesstactics",
+        "queensacrifice"
+      ]
+    }
+  }
+}
