@@ -7,17 +7,23 @@ const HOST = `https://graph.facebook.com/${process.env.IG_API_VERSION || "v27.0"
 
 export type Upload = { token: string; videoUrl: string; caption: string };
 
-/** Everything that can fail harmlessly: Instagram fetches and checks the video. */
-export const prepare = async ({ token, videoUrl, caption }: Upload): Promise<{ account: string; container: string }> => {
-  const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
-  // The token belongs to the business portfolio, so /me is not the Instagram account.
-  const shared = await call("Instagram account", `${HOST}/me/assigned_instagram_accounts?fields=id,username`, { headers });
-  const accounts: { id: string; username: string }[] = shared.body.data ?? [];
+/** The token belongs to the business portfolio, so /me is not the Instagram account. */
+export const findAccount = async (token: string): Promise<{ id: string; username: string }> => {
+  const { body } = await call("Instagram account", `${HOST}/me/assigned_instagram_accounts?fields=id,username`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  const accounts: { id: string; username: string }[] = body.data ?? [];
   const [only] = accounts;
   if (!only || accounts.length > 1) {
     throw new Refused(`The Instagram token must reach exactly one account, it reaches ${accounts.length}`);
   }
-  const account = String(only.id);
+  return only;
+};
+
+/** Everything that can fail harmlessly: Instagram fetches and checks the video. */
+export const prepare = async ({ token, videoUrl, caption }: Upload): Promise<{ account: string; container: string }> => {
+  const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
+  const { id: account } = await findAccount(token);
 
   const made = await call("Instagram container", `${HOST}/${account}/media`, {
     method: "POST",
