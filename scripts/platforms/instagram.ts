@@ -13,10 +13,11 @@ export const prepare = async ({ token, videoUrl, caption }: Upload): Promise<{ a
   // The token belongs to the business portfolio, so /me is not the Instagram account.
   const shared = await call("Instagram account", `${HOST}/me/assigned_instagram_accounts?fields=id,username`, { headers });
   const accounts: { id: string; username: string }[] = shared.body.data ?? [];
-  if (accounts.length !== 1) {
+  const [only] = accounts;
+  if (!only || accounts.length > 1) {
     throw new Refused(`The Instagram token must reach exactly one account, it reaches ${accounts.length}`);
   }
-  const account = String(accounts[0].id);
+  const account = String(only.id);
 
   const made = await call("Instagram container", `${HOST}/${account}/media`, {
     method: "POST",
