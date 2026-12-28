@@ -1,0 +1,32 @@
+{
+  "id": "0012-karpov-style",
+  "template": "style-match",
+  "pieces": [
+    "P",
+    "Q",
+    "K"
+  ],
+  "gm": "Karpov",
+  "text": {
+    "en": {
+      "hook": "Do you play like *Karpov?* 3 signs",
+      "clues": [
+        "You play h3 before their bishop arrives",
+        "You trade queens when it gets messy",
+        "Your king is safe before you attack"
+      ]
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Do you play like Karpov? Look for these 3 signs",
+      "description": "Quiet moves win games too. How many of the three are you?",
+      "tags": [
+        "chess",
+        "chessplayer",
+        "karpov",
+        "chessdna"
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "0008-fischer-dna",
+  "template": "gm-dna",
+  "gm": "Fischer",
+  "displayName": "Bobby Fischer",
+  "traits": [
+    "endgame_transition",
+    "center_character",
+    "sharpness",
+    "flank_bias",
+    "knight_outposts"
+  ],
+  "text": {
+    "en": {
+      "hook": "What made *Fischer* different?",
+      "takeaway": "Remembered for his attacks. The numbers point to the endgame."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Bobby Fischer's chess DNA in five numbers",
+      "description": "We measured how 125 grandmasters play. Fischer goes for an early endgame more often than most of them. Did you expect that?",
+      "tags": [
+        "chess",
+        "bobbyfischer",
+        "grandmaster",
+        "chessdna"
+      ]
+    }
+  }
+}
