@@ -1,0 +1,22 @@
+{
+  "id": "0005-kasparov-karpov",
+  "template": "versus",
+  "gms": [
+    { "gm": "Kasparov", "displayName": "Garry Kasparov" },
+    { "gm": "Karpov", "displayName": "Anatoly Karpov" }
+  ],
+  "traits": ["queen_usage", "sharpness", "prophylaxis", "rook_style", "knight_outposts"],
+  "text": {
+    "en": {
+      "hook": "Kasparov or Karpov: who plays *like you?*",
+      "takeaway": "Kasparov goes for your king. Karpov stops your plan first."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Kasparov vs Karpov: two opposite ways to win",
+      "description": "We measured how 125 grandmasters play and put the two great rivals side by side. Team Kasparov or team Karpov?",
+      "tags": ["chess", "kasparov", "karpov", "chessdna"]
+    }
+  }
+}

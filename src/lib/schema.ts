@@ -51,5 +51,34 @@ export const styleMatch = z.strictObject({
   text: perLang(z.strictObject({ hook, clues: z.array(line(46)).length(3) })),
 });
 
-export const contentSchema = z.discriminatedUnion("template", [bestMove, gmDna, styleMatch]);
+const named = (max: number) => z.strictObject({ gm: z.string(), displayName: line(max) });
+
+export const versus = z.strictObject({
+  ...base,
+  template: z.literal("versus"),
+  /** Left and right. */
+  gms: z.array(named(18)).length(2),
+  traits: z.array(z.string()).length(5),
+  text: perLang(z.strictObject({ hook, takeaway: line(80) })),
+});
+
+export const guessGm = z.strictObject({
+  ...base,
+  template: z.literal("guess-gm"),
+  /** The answer; one of the options. */
+  gm: z.string(),
+  options: z.array(named(24)).length(3),
+  traits: z.array(z.string()).length(4),
+  text: perLang(z.strictObject({ hook })),
+});
+
+export const feature = z.strictObject({
+  ...base,
+  template: z.literal("feature"),
+  /** Screens and their parts from data/screens.json. */
+  scenes: z.array(z.strictObject({ screen: z.string(), parts: z.array(z.string()).min(1).max(3) })).length(3),
+  text: perLang(z.strictObject({ hook, lines: z.array(line(46)).length(3) })),
+});
+
+export const contentSchema = z.discriminatedUnion("template", [bestMove, gmDna, styleMatch, versus, guessGm, feature]);
 export type Content = z.infer<typeof contentSchema>;

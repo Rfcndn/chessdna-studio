@@ -29,4 +29,39 @@ export const samples = {
     text: { en: { hook: "Which grandmaster do you play like?", clues: ["You attack first", "You keep queens on", "You love a mess"] } },
     post,
   } satisfies Of<"style-match">,
+  versus: {
+    id: "0000-sample-versus",
+    template: "versus",
+    gms: [
+      { gm: "Kasparov", displayName: "Garry Kasparov" },
+      { gm: "Karpov", displayName: "Anatoly Karpov" },
+    ],
+    traits: ["queen_usage", "prophylaxis", "sharpness", "rook_style", "knight_outposts"],
+    text: { en: { hook: "Who plays like you?", takeaway: "Two world champions, two ways to win." } },
+    post,
+  } satisfies Of<"versus">,
+  guessGm: {
+    id: "0000-sample-guess-gm",
+    template: "guess-gm",
+    gm: "Capablanca",
+    options: [
+      { gm: "Alekhine", displayName: "Alexander Alekhine" },
+      { gm: "Capablanca", displayName: "José Raúl Capablanca" },
+      { gm: "Kasparov", displayName: "Garry Kasparov" },
+    ],
+    traits: ["rook_style", "endgame_transition", "prophylaxis", "sharpness"],
+    text: { en: { hook: "Which world champion is this?" } },
+    post,
+  } satisfies Of<"guess-gm">,
+  feature: {
+    id: "0000-sample-feature",
+    template: "feature",
+    scenes: [
+      { screen: "home", parts: ["lichess", "chesscom"] },
+      { screen: "games", parts: ["game1", "game2", "game3"] },
+      { screen: "stats", parts: ["results"] },
+    ],
+    text: { en: { hook: "Two accounts, one app", lines: ["Connect both", "One list of games", "One set of statistics"] } },
+    post,
+  } satisfies Of<"feature">,
 };

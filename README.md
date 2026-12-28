@@ -10,6 +10,9 @@ by one.
 | `best-move` | A puzzle, time to think, the solution, the app's review screen |
 | `gm-dna` | Five measured traits of a grandmaster, then that match in the app |
 | `style-match` | Three signs of a playstyle, then its card and grandmasters in the app |
+| `versus` | Two grandmasters trait by trait, then the app's comparison with a friend |
+| `guess-gm` | Four numbers, three names, a countdown, the answer |
+| `feature` | A tour through three screens of the app |
 
 ## Commands
 
@@ -32,7 +35,7 @@ The phone in the videos shows real screens, saved in `public/app/` and listed in
 
 ```
 # in the ChessDNA repository
-SCREENS_ONLY='^(style/.*|home|games|stats|pieces|compare|review)$' flutter test tool/app_screens.dart
+SCREENS_ONLY='^(style/.*|home|games|stats|openings|daytime|pieces|friends|compare|review)$' flutter test tool/app_screens.dart
 # here
 python scripts/import-screens.py ../ChessDNA/build/app_screens
 ```
@@ -45,7 +48,7 @@ The player on them is an example; the matching is the app's own.
 - Code: GPL v3.
 - Puzzles: [Lichess open database](https://database.lichess.org/) (CC0).
 - Grandmaster numbers: the profiles bundled with ChessDNA.
-- App screens: ChessDNA (GPL v3) with public Lichess games of the bot maia1, names replaced.
+- App screens: ChessDNA (GPL v3) with public Lichess games of the bots maia1 and maia9, names replaced.
 - 3D pieces, board, phone and helix: built in code (`src/three/`), no models.
 - Font: Archivo (SIL OFL 1.1). Sounds: `scripts/make-sfx.ts`.
 - [Remotion](https://www.remotion.dev/docs/license) has its own licence, free for individuals and teams of up to three.

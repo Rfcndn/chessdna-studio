@@ -1,15 +1,18 @@
 import { useCurrentFrame } from "remotion";
 import * as THREE from "three";
+import { AppLayer } from "../components/AppLayer.tsx";
 import { Block } from "../components/Block.tsx";
+import { SoftHelix } from "../components/SoftHelix.tsx";
 import { Sound } from "../components/Sound.tsx";
 import { Hook, Stage, useRise } from "../components/Stage.tsx";
 import type { StyleMatchProps } from "../lib/resolve.ts";
-import { screenFile, screens, type Box, type StyleScreen } from "../lib/screens.ts";
+import { screenFile, type StyleScreen } from "../lib/screens.ts";
 import { styleMatchTiming as time } from "../lib/timing.ts";
 import { color, styleColor } from "../theme.ts";
+import { AppPhone } from "../three/AppPhone.tsx";
 import { haloMaterial } from "../three/glow.ts";
-import { FLAT, Helix3D, HelixLights, toX, toY } from "../three/Helix3D.tsx";
-import { Phone3D, ScreenCard, useScreen } from "../three/Phone3D.tsx";
+import { FLAT, HelixLights, toX, toY } from "../three/Helix3D.tsx";
+import { useScreen } from "../three/Phone3D.tsx";
 import { pieceGeometry, type PieceType } from "../three/pieces.ts";
 import { Studio3D } from "../three/Studio3D.tsx";
 
@@ -82,10 +85,8 @@ const Clue: React.FC<{ index: number; children: string }> = ({ index, children }
 
 /** Size of one screen unit while the card or a row floats in front. */
 const CARD_SCALE = 2.52;
-const CARD_TOP = 440;
 const ROW_SCALE = 2.12;
-/** The phone behind them. */
-const PHONE = { x: 540, y: 1330, scale: 2.02 };
+const CARD_TOP = 440;
 
 const AppReveal: React.FC<{ screen: StyleScreen; file: string; accent: string }> = ({ screen, file, accent }) => {
   const frame = useCurrentFrame();
@@ -94,58 +95,26 @@ const AppReveal: React.FC<{ screen: StyleScreen; file: string; accent: string }>
   const card = useRise(time.cardAt, 26);
   const rows = [useRise(time.namesAt, 22), useRise(time.namesAt + 13, 22), useRise(time.namesAt + 26, 22)];
   if (!texture) return null;
-
-  const sway = Math.sin((frame - time.revealAt) * 0.035);
-  const phoneY = PHONE.y + (1 - rise) * 1500;
-  /** Where a part of the screen sits while it is still in the phone, in pixels. */
-  const home = ([x, y, w, h]: Box) => ({
-    x: PHONE.x + (x + w / 2 - screens.width / 2) * PHONE.scale,
-    y: phoneY + (y + h / 2 - screens.height / 2) * PHONE.scale,
-  });
-  const fly = (box: Box, to: { y: number; scale: number }, p: number) => {
-    const from = home(box);
-    return {
-      position: [toX(from.x + (540 - from.x) * p), toY(from.y + (to.y - from.y) * p), 0.3 + 1.2 * p] as [number, number, number],
-      // Closer to the camera things look larger; the scale takes that back.
-      scale: ((PHONE.scale + (to.scale - PHONE.scale) * p) / 100) * (1 - (0.3 + 1.2 * p) / FLAT.distance),
-    };
-  };
   const cardHeight = screen.card[3] * CARD_SCALE;
   const rowHeight = screen.rows[0]![3] * ROW_SCALE;
   const firstRow = CARD_TOP + cardHeight + 22 + rowHeight / 2;
   return (
-    <>
-      <Phone3D
-        screen={texture}
-        light={1 - 0.6 * card - 0.28 * rows[2]!}
-        position={[toX(PHONE.x), toY(phoneY), -1]}
-        rotation={[-0.5 * (1 - rise), -0.9 * (1 - rise) - 0.07 * sway * rise, 0.12 * (1 - rise)]}
-        scale={(PHONE.scale / 100) * (1 + 1 / FLAT.distance)}
-      />
-      {card > 0 && (
-        <ScreenCard
-          screen={texture}
-          box={screen.card}
-          glow={accent}
-          lift={card}
-          rotation={[0.25 * Math.sin(Math.PI * card), 0.05 * sway, 0]}
-          {...fly(screen.card, { y: CARD_TOP + cardHeight / 2, scale: CARD_SCALE }, card)}
-        />
-      )}
-      {screen.rows.map(
-        (row, i) =>
-          rows[i]! > 0 && (
-            <ScreenCard
-              key={i}
-              screen={texture}
-              box={row}
-              lift={rows[i]! * (i ? 0.45 : 1)}
-              rotation={[0.3 * Math.sin(Math.PI * rows[i]!), 0.04 * sway, 0]}
-              {...fly(row, { y: firstRow + i * (rowHeight + 12), scale: ROW_SCALE }, rows[i]!)}
-            />
-          ),
-      )}
-    </>
+    <AppPhone
+      texture={texture}
+      phone={{ y: 1330, scale: 2.02 }}
+      rise={rise}
+      sway={Math.sin((frame - time.revealAt) * 0.035)}
+      cards={[
+        { box: screen.card, out: card, to: { y: CARD_TOP + cardHeight / 2, scale: CARD_SCALE }, glow: accent, dim: 0.6 },
+        ...screen.rows.map((box, i) => ({
+          box,
+          out: rows[i]!,
+          to: { y: firstRow + i * (rowHeight + 12), scale: ROW_SCALE },
+          lift: i ? 0.45 : 1,
+          dim: i === 2 ? 0.28 : 0,
+        })),
+      ]}
+    />
   );
 };
 
@@ -158,21 +127,7 @@ export const StyleMatch: React.FC<StyleMatchProps> = ({ lang, hook, clues, piece
 
   return (
     <Stage endAt={time.endAt} endCard={endCard} accent={accent} flood={reveal}>
-      {/* Out of focus behind the text; it steps back as soon as there is something to read. */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          opacity: 0.62 - 0.44 * reading,
-          filter: `blur(${2 + 5 * reading}px)`,
-          maskImage: "linear-gradient(180deg, rgb(0 0 0 / 0.15) 330px, #000 480px, #000 1500px, transparent 1880px)",
-        }}
-      >
-        <Studio3D view={FLAT}>
-          <HelixLights />
-          <Helix3D x={830} radius={360} turn={1300} thickness={24} gap={108} brightness={0.5} speed={0.014} tilt={0.18} z={-8} />
-        </Studio3D>
-      </div>
+      <SoftHelix back={reading} />
       <div style={{ position: "absolute", inset: 0, opacity: 1 - gone, translate: `0 ${-90 * gone}px` }}>
         {gone < 1 && (
           <Studio3D view={FLAT} reflections={0.8}>
@@ -188,20 +143,11 @@ export const StyleMatch: React.FC<StyleMatchProps> = ({ lang, hook, clues, piece
           </Clue>
         ))}
       </div>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          maskImage: "linear-gradient(180deg, transparent 408px, #000 432px, #000 1560px, rgb(0 0 0 / 0.25) 1760px, transparent 1900px)",
-        }}
-      >
-        {reveal > 0 && (
-          <Studio3D view={FLAT} reflections={0.9}>
-            <HelixLights />
-            <AppReveal screen={screen} file={screenFile(screen.file, lang)} accent={accent} />
-          </Studio3D>
-        )}
-      </div>
+      {reveal > 0 && (
+        <AppLayer top={408}>
+          <AppReveal screen={screen} file={screenFile(screen.file, lang)} accent={accent} />
+        </AppLayer>
+      )}
       <Hook>{hook}</Hook>
 
       {clues.map((clue, i) => (

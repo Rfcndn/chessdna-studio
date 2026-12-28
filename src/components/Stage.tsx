@@ -4,9 +4,10 @@ import { color } from "../theme.ts";
 import { Backdrop, Finish } from "./Backdrop.tsx";
 import { Block } from "./Block.tsx";
 import { FONT } from "./fonts.ts";
-import { screens } from "../lib/screens.ts";
-import { FLAT, Helix3D, HelixLights, toX, toY } from "../three/Helix3D.tsx";
-import { Phone3D, ScreenCard, useScreen } from "../three/Phone3D.tsx";
+import { screenPart } from "../lib/screens.ts";
+import { AppPhone } from "../three/AppPhone.tsx";
+import { FLAT, Helix3D, HelixLights } from "../three/Helix3D.tsx";
+import { useScreen } from "../three/Phone3D.tsx";
 import { Studio3D } from "../three/Studio3D.tsx";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -29,31 +30,15 @@ const ReviewPhone: React.FC<{ file: string }> = ({ file }) => {
   const rise = useRise(0, 24);
   const out = useRise(16, 22);
   if (!texture) return null;
-  const { verdict } = screens.review;
-  const scale = 1.6;
-  const y = 860 + (1 - rise) * 700;
-  const homeY = y + (verdict[1] + verdict[3] / 2 - screens.height / 2) * scale;
-  const z = 0.3 + 1.2 * out;
   return (
-    <>
-      <Phone3D
-        screen={texture}
-        position={[toX(540), toY(y), -1]}
-        rotation={[-0.4 * (1 - rise), 0.8 * (1 - rise) + 0.1 * Math.sin(frame * 0.04), 0]}
-        scale={(scale / 100) * (1 + 1 / FLAT.distance)}
-      />
-      {out > 0 && (
-        <ScreenCard
-          screen={texture}
-          box={verdict}
-          glow="#8a3440"
-          lift={out}
-          position={[0, toY(homeY - 24 * out), z]}
-          rotation={[0.3 * Math.sin(Math.PI * out), 0.05 * Math.sin(frame * 0.04), 0]}
-          scale={((scale + (2.7 - scale) * out) / 100) * (1 - z / FLAT.distance)}
-        />
-      )}
-    </>
+    <AppPhone
+      texture={texture}
+      phone={{ y: 860, scale: 1.6 }}
+      rise={rise}
+      sway={Math.sin(frame * 0.04)}
+      from={-1}
+      cards={[{ box: screenPart("review", "verdict"), out, to: { y: 342, scale: 2.7 }, glow: "#8a3440" }]}
+    />
   );
 };
 

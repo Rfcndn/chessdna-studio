@@ -3,7 +3,7 @@ import { Block } from "../components/Block.tsx";
 import { Sound } from "../components/Sound.tsx";
 import { Hook, Stage, useRise } from "../components/Stage.tsx";
 import { mateIn, placed, puzzlePlies } from "../lib/chess.ts";
-import { screenFile, screens } from "../lib/screens.ts";
+import { appScreen, screenFile } from "../lib/screens.ts";
 import type { BestMoveProps } from "../lib/resolve.ts";
 import { bestMoveTiming } from "../lib/timing.ts";
 import { strings } from "../strings.ts";
@@ -73,7 +73,7 @@ export const BestMove: React.FC<BestMoveProps> = ({ lang, hook, puzzle, takeaway
   const tense = left < 0.4 ? 0.75 + 0.35 * Math.abs(Math.sin(frame * 0.2)) : 1;
 
   return (
-    <Stage endAt={time.endAt} endCard={{ ...endCard, line: t.reviewLine, review: screenFile(screens.review.file, lang) }} accent={color.pink} flood={mate ? close : 0}>
+    <Stage endAt={time.endAt} endCard={{ ...endCard, line: t.reviewLine, review: screenFile(appScreen("review").file, lang) }} accent={color.pink} flood={mate ? close : 0}>
       {/* The board fades out where the text stands. */}
       <div
         style={{

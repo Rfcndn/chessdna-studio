@@ -41,3 +41,38 @@ export const styleMatchTiming = (() => {
   const endAt = namesAt + 106;
   return { firstClue, step, revealAt, cardAt, namesAt, endAt, total: endAt + END_CARD_FRAMES };
 })();
+
+export const versusTiming = (() => {
+  const firstRow = 48;
+  const step = 38;
+  const takeawayAt = firstRow + 5 * step + 8;
+  /** The app's comparison of two players. */
+  const appAt = takeawayAt + 84;
+  const cardAt = appAt + 28;
+  const endAt = cardAt + 104;
+  return { firstRow, step, takeawayAt, appAt, cardAt, endAt, total: endAt + END_CARD_FRAMES };
+})();
+
+export const guessGmTiming = (() => {
+  const firstRow = 40;
+  const step = 32;
+  const optionsAt = firstRow + 4 * step + 4;
+  const answerAt = optionsAt + 132;
+  const appAt = answerAt + 46;
+  const rowAt = appAt + 26;
+  const endAt = rowAt + 96;
+  return { firstRow, step, optionsAt, answerAt, appAt, rowAt, endAt, total: endAt + END_CARD_FRAMES };
+})();
+
+export const featureTiming = (() => {
+  const phoneAt = 44;
+  /** The cards of the cover land in the phone. */
+  const landAt = phoneAt + 24;
+  const turnFor = 20;
+  /** The phone turns to the second and the third screen. */
+  const turnAt = [0, landAt + 58, landAt + 58 + 112];
+  const cardsAt = [0, turnAt[1]! + turnFor + 2, turnAt[2]! + turnFor + 2];
+  const lineAt = [phoneAt - 6, cardsAt[1]!, cardsAt[2]!];
+  const endAt = cardsAt[2]! + 104;
+  return { phoneAt, landAt, turnFor, turnAt, cardsAt, lineAt, endAt, total: endAt + END_CARD_FRAMES };
+})();

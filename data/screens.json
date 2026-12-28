@@ -1,7 +1,16 @@
 {
   "width": 360.0,
   "height": 820.0,
-  "review": {"file": "review", "verdict": [16.0, 90.0, 328.0, 53.0]},
+  "screens": {
+    "daytime": {"file": "daytime", "parts": {"table": [16.0, 226.0, 328.0, 208.0]}},
+    "friends": {"file": "friends", "parts": {"radar": [16.0, 179.0, 328.0, 393.0], "you": [16.0, 584.0, 328.0, 64.0], "friend": [16.0, 656.0, 328.0, 64.0]}},
+    "games": {"file": "games", "parts": {"game1": [16.0, 246.0, 328.0, 83.0], "game2": [16.0, 337.0, 328.0, 83.0], "game3": [16.0, 428.0, 328.0, 83.0], "game4": [16.0, 519.0, 328.0, 83.0], "game5": [16.0, 610.0, 328.0, 83.0]}},
+    "home": {"file": "home", "parts": {"lichess": [16.0, 134.0, 158.0, 150.0], "chesscom": [186.0, 134.0, 158.0, 150.0], "style": [16.0, 296.0, 328.0, 88.0], "latest": [16.0, 444.0, 328.0, 76.0]}},
+    "openings": {"file": "openings", "parts": {"table": [16.0, 286.0, 328.0, 304.0]}},
+    "pieces": {"file": "pieces", "parts": {"radar": [16.0, 248.0, 328.0, 376.0], "you": [16.0, 636.0, 328.0, 64.0]}},
+    "review": {"file": "review", "parts": {"verdict": [16.0, 90.0, 328.0, 53.0]}},
+    "stats": {"file": "stats", "parts": {"results": [16.0, 214.0, 328.0, 296.2]}}
+  },
   "styles": {
     "Adams": {"file": "style/adams", "style": "defensive", "matches": [{"name": "Adams", "style": "defensive", "percent": 86}, {"name": "Viswanathan Anand", "style": "defensive", "percent": 81}, {"name": "Leko", "style": "defensive", "percent": 69}], "card": [16.0, 210.0, 328.0, 171.0], "rows": [[16.0, 460.0, 328.0, 84.0], [16.0, 552.0, 328.0, 84.0], [16.0, 644.0, 328.0, 84.0]]},
     "Akobian": {"file": "style/akobian", "style": "positional", "matches": [{"name": "Akobian", "style": "positional", "percent": 92}, {"name": "Viswanathan Anand", "style": "defensive", "percent": 84}, {"name": "Alexander Grischuk", "style": "positional", "percent": 83}], "card": [16.0, 210.0, 328.0, 171.0], "rows": [[16.0, 460.0, 328.0, 84.0], [16.0, 552.0, 328.0, 84.0], [16.0, 644.0, 328.0, 84.0]]},

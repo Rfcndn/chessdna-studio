@@ -11,6 +11,12 @@ type Strings = {
   scale: string;
   /** End card of a video about a move, next to the app's review screen. */
   reviewLine: string;
+  /** Below the app's comparison of two players. */
+  compareLine: string;
+  /** Below the answer of a guessing video. */
+  guessLine: string;
+  /** End card of a video about the app. */
+  featureLine: string;
 };
 
 /** Wording follows the app, so a viewer meets the same names after installing. */
@@ -44,6 +50,9 @@ export const strings: Record<Lang, Strings> = {
     rated: (n) => `Rated ${n}`,
     scale: "Percentile among 125 grandmasters",
     reviewLine: "Find the blunders in your own games",
+    compareLine: "Now compare your pieces with a friend's",
+    guessLine: "Which grandmaster would you be?",
+    featureLine: "Get to know your own chess",
   },
   tr: {
     styles: {
@@ -74,5 +83,8 @@ export const strings: Record<Lang, Strings> = {
     rated: (n) => `Zorluk ${n}`,
     scale: "125 büyükusta arasındaki yüzdelik dilim",
     reviewLine: "Kendi oyunlarındaki hataları bul",
+    compareLine: "Şimdi taşlarını bir arkadaşınınkiyle kıyasla",
+    guessLine: "Sen hangi büyükusta olurdun?",
+    featureLine: "Kendi satrancını tanı",
   },
 };

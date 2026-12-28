@@ -14,6 +14,9 @@ one JSON per post, published in file name order. Schema: `src/lib/schema.ts`.
   Never draw or edit one. The post picks them: `gm` selects the style page where that
   grandmaster is the closest match (a `style-match` needs one whose style the page shows,
   so not a universal player). The clues must fit the text on that page.
+- `feature` posts pick screens and parts listed under `screens` in `data/screens.json`.
+  A post that names Lichess or Chess.com says in its description that ChessDNA is
+  independent and not affiliated with them.
 - English is required, `tr` is optional. The language list is in `config.json`.
 - Put asterisks around the one or two words of a hook that carry it: `looks like a *blunder*`.
 - Text that does not fit stops the render. Shorten the text, not the font.
