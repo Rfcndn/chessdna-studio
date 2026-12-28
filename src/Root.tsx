@@ -1,10 +1,9 @@
 import { Composition } from "remotion";
 import "./components/fonts.ts";
-import { resolve, type BestMoveProps, type FeatureProps, type GmDnaProps, type GuessGmProps, type StyleMatchProps, type VersusProps } from "./lib/resolve.ts";
+import { resolve, type BestMoveProps, type GmDnaProps, type GuessGmProps, type StyleMatchProps, type VersusProps } from "./lib/resolve.ts";
 import { samples } from "./lib/samples.ts";
-import { bestMoveTiming, featureTiming, gmDnaTiming, guessGmTiming, styleMatchTiming, versusTiming } from "./lib/timing.ts";
+import { bestMoveTiming, gmDnaTiming, guessGmTiming, styleMatchTiming, versusTiming } from "./lib/timing.ts";
 import { BestMove } from "./templates/BestMove.tsx";
-import { Feature } from "./templates/Feature.tsx";
 import { GmDna } from "./templates/GmDna.tsx";
 import { GuessGm } from "./templates/GuessGm.tsx";
 import { StyleMatch } from "./templates/StyleMatch.tsx";
@@ -50,13 +49,6 @@ export const Root: React.FC = () => (
       {...size}
       durationInFrames={guessGmTiming.total}
       defaultProps={resolve(samples.guessGm, "en").props as GuessGmProps}
-    />
-    <Composition
-      id="feature"
-      component={Feature}
-      {...size}
-      durationInFrames={featureTiming.total}
-      defaultProps={resolve(samples.feature, "en").props as FeatureProps}
     />
   </>
 );

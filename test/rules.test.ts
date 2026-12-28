@@ -183,20 +183,3 @@ describe("problems of guess-gm posts", () => {
     assert.deepEqual(problems([{ ...guessGm, options }], ["en"]), [`${guessGm.id}: ${twin.name} plays too much like Capablanca in these traits`]);
   });
 });
-
-describe("problems of feature posts", () => {
-  const { feature } = samples;
-  const starting = (screen: string, part: string): Content => ({ ...feature, scenes: [{ screen, parts: [part] }, ...feature.scenes.slice(1)] });
-
-  it("accepts screens and parts of the app", () => assert.deepEqual(problems([feature], ["en"]), []));
-
-  it("flags an unknown screen or part", () => {
-    assert.match(problems([starting("shop", "price")], ["en"]).join(), /No app screen "shop"/);
-    assert.match(problems([starting("home", "price")], ["en"]).join(), /"home" has no part "price"/);
-  });
-
-  it("flags a tour that was already shown", () => {
-    const found = problems([feature, { ...feature, id: "0002-b" }], ["en"]);
-    assert.deepEqual(found, [`0002-b: the same screens were already shown in ${feature.id}`]);
-  });
-});

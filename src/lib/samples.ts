@@ -53,15 +53,4 @@ export const samples = {
     text: { en: { hook: "Which world champion is this?" } },
     post,
   } satisfies Of<"guess-gm">,
-  feature: {
-    id: "0000-sample-feature",
-    template: "feature",
-    scenes: [
-      { screen: "home", parts: ["lichess", "chesscom"] },
-      { screen: "games", parts: ["game1", "game2", "game3"] },
-      { screen: "stats", parts: ["results"] },
-    ],
-    text: { en: { hook: "Two accounts, one app", lines: ["Connect both", "One list of games", "One set of statistics"] } },
-    post,
-  } satisfies Of<"feature">,
 };

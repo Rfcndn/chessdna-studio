@@ -2,7 +2,7 @@ import config from "../../config.json" with { type: "json" };
 import gmData from "../../data/gms.json" with { type: "json" };
 import puzzleData from "../../data/puzzles.json" with { type: "json" };
 import type { Content } from "./schema.ts";
-import { appScreen, screenPart, styleScreen, type Box, type StyleScreen } from "./screens.ts";
+import { styleScreen, type StyleScreen } from "./screens.ts";
 import type { Gm, Lang, Puzzle, StyleKey } from "./types.ts";
 
 export const gms = gmData.gms as Gm[];
@@ -29,15 +29,13 @@ export type GuessGmProps = Common & {
   style: StyleKey;
   screen: StyleScreen;
 };
-export type FeatureProps = Common & { lines: string[]; scenes: { file: string; boxes: Box[] }[] };
 
 export type Resolved =
   | { composition: "best-move"; props: BestMoveProps }
   | { composition: "gm-dna"; props: GmDnaProps }
   | { composition: "style-match"; props: StyleMatchProps }
   | { composition: "versus"; props: VersusProps }
-  | { composition: "guess-gm"; props: GuessGmProps }
-  | { composition: "feature"; props: FeatureProps };
+  | { composition: "guess-gm"; props: GuessGmProps };
 
 export const findGm = (name: string): Gm => {
   const gm = gms.find((g) => g.name === name);
@@ -131,15 +129,5 @@ export const resolve = (content: Content, lang: Lang): Resolved => {
         },
       };
     }
-    case "feature":
-      return {
-        composition: "feature",
-        props: {
-          lang,
-          endCard,
-          ...wording(content.text, lang),
-          scenes: content.scenes.map(({ screen, parts }) => ({ file: appScreen(screen).file, boxes: parts.map((part) => screenPart(screen, part)) })),
-        },
-      };
   }
 };

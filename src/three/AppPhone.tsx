@@ -26,24 +26,21 @@ type Props = {
   sway: number;
   /** Side it comes in from: 1 or -1. */
   from?: number;
-  /** 0 → 1 turns it once around; change the texture at 0.5. */
-  spin?: number;
   cards: FlyingCard[];
 };
 
 /** The phone with a screen of the app, and the cards that come out of it. */
-export const AppPhone: React.FC<Props> = ({ texture, phone, rise, sway, from = 1, spin = 0, cards }) => {
+export const AppPhone: React.FC<Props> = ({ texture, phone, rise, sway, from = 1, cards }) => {
   const { x: phoneX = 540, scale } = phone;
   const phoneY = phone.y + (1 - rise) * 1500;
   const light = cards.reduce((sum, { dim = 0, out }) => sum - dim * out, 1);
-  const turned = spin < 0.5 ? spin * Math.PI : (spin - 1) * Math.PI;
   return (
     <>
       <Phone3D
         screen={texture}
         light={light}
         position={[toX(phoneX), toY(phoneY), -1]}
-        rotation={[-0.5 * (1 - rise), from * (-0.9 * (1 - rise) - 0.08 * sway * rise) + turned, from * 0.12 * (1 - rise)]}
+        rotation={[-0.5 * (1 - rise), from * (-0.9 * (1 - rise) - 0.08 * sway * rise), from * 0.12 * (1 - rise)]}
         scale={(scale / 100) * (1 + 1 / FLAT.distance)}
       />
       {cards.map(({ box, out, to, glow, lift = 1 }, i) => {

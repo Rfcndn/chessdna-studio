@@ -4,8 +4,7 @@ Prepare next week's three posts for ChessDNA Studio. Read CLAUDE.md first.
 1. If a pull request whose branch starts with `week/` is still open, stop: the
    owner has not reviewed the last one.
 2. Read `content/queue/` to see what was already said. Continue the numbering.
-3. Add three posts with three different templates. Take the ones used longest ago
-   first; `feature` at most every second week, so the channel does not become an ad:
+3. Add three posts with three different templates. Take the ones used longest ago first:
    - `best-move`: a puzzle from `data/puzzles.json` that is not used yet and has a
      surprising first move. Play it through before you describe it. The hook must
      not give the solution away.
@@ -21,8 +20,6 @@ Prepare next week's three posts for ChessDNA Studio. Read CLAUDE.md first.
    - `guess-gm`: an answer viewers know, two wrong options from the same league that
      the four traits rule out, the answer not always in the same place. Strongest
      clue first. The hook must not hint at the name.
-   - `feature`: three screens that tell one story, one short line for each. The line
-     says what the shown part does.
    Hooks: up to 52 characters, concrete, no clickbait the video does not answer.
    Vary the wording; three posts that sound alike get buried.
 4. Run `npm ci && npm run check && npm test`.

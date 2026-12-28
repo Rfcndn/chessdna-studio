@@ -72,13 +72,5 @@ export const guessGm = z.strictObject({
   text: perLang(z.strictObject({ hook })),
 });
 
-export const feature = z.strictObject({
-  ...base,
-  template: z.literal("feature"),
-  /** Screens and their parts from data/screens.json. */
-  scenes: z.array(z.strictObject({ screen: z.string(), parts: z.array(z.string()).min(1).max(3) })).length(3),
-  text: perLang(z.strictObject({ hook, lines: z.array(line(46)).length(3) })),
-});
-
-export const contentSchema = z.discriminatedUnion("template", [bestMove, gmDna, styleMatch, versus, guessGm, feature]);
+export const contentSchema = z.discriminatedUnion("template", [bestMove, gmDna, styleMatch, versus, guessGm]);
 export type Content = z.infer<typeof contentSchema>;

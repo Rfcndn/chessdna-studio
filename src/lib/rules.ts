@@ -1,6 +1,6 @@
 import { mateIn, puzzlePlies } from "./chess.ts";
 import { findGm, findPuzzle } from "./resolve.ts";
-import { screenPart, styleScreen } from "./screens.ts";
+import { styleScreen } from "./screens.ts";
 import type { Content } from "./schema.ts";
 import type { Lang } from "./types.ts";
 
@@ -22,7 +22,6 @@ export const problems = (queue: Content[], langs: Lang[]): string[] => {
   const matchesSeen = new Map<string, string>();
   const pairsSeen = new Map<string, string>();
   const answersSeen = new Map<string, string>();
-  const toursSeen = new Map<string, string>();
 
   for (const post of queue) {
     const report = (message: string) => found.push(`${post.id}: ${message}`);
@@ -105,13 +104,6 @@ export const problems = (queue: Content[], langs: Lang[]): string[] => {
             if (gm !== post.gm && apart < MIN_DIFFERENCE) report(`${gm} plays too much like ${post.gm} in these traits`);
           }
           break;
-        }
-        case "feature": {
-          const tour = post.scenes.map(({ screen, parts }) => `${screen}(${parts.join(", ")})`).join(", ");
-          const earlier = toursSeen.get(tour);
-          if (earlier) report(`the same screens were already shown in ${earlier}`);
-          toursSeen.set(tour, post.id);
-          for (const { screen, parts } of post.scenes) for (const part of parts) screenPart(screen, part);
         }
       }
     } catch (error) {

@@ -63,16 +63,3 @@ export const guessGmTiming = (() => {
   const endAt = rowAt + 96;
   return { firstRow, step, optionsAt, answerAt, appAt, rowAt, endAt, total: endAt + END_CARD_FRAMES };
 })();
-
-export const featureTiming = (() => {
-  const phoneAt = 44;
-  /** The cards of the cover land in the phone. */
-  const landAt = phoneAt + 24;
-  const turnFor = 20;
-  /** The phone turns to the second and the third screen. */
-  const turnAt = [0, landAt + 58, landAt + 58 + 112];
-  const cardsAt = [0, turnAt[1]! + turnFor + 2, turnAt[2]! + turnFor + 2];
-  const lineAt = [phoneAt - 6, cardsAt[1]!, cardsAt[2]!];
-  const endAt = cardsAt[2]! + 104;
-  return { phoneAt, landAt, turnFor, turnAt, cardsAt, lineAt, endAt, total: endAt + END_CARD_FRAMES };
-})();

@@ -12,7 +12,6 @@ by one.
 | `style-match` | Three signs of a playstyle, then its card and grandmasters in the app |
 | `versus` | Two grandmasters trait by trait, then the app's comparison with a friend |
 | `guess-gm` | Four numbers, three names, a countdown, the answer |
-| `feature` | A tour through three screens of the app |
 
 ## Commands
 
