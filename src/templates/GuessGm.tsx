@@ -66,7 +66,7 @@ export const GuessGm: React.FC<GuessGmProps> = ({ lang, hook, traits, options, a
   const accent = styleColor[style];
 
   return (
-    <Stage endAt={time.endAt} endCard={endCard} accent={accent} flood={told}>
+    <Stage endAt={time.endAt} music="riddle" endCard={endCard} accent={accent} flood={told}>
       <SoftHelix back={0.5 + 0.5 * reading} />
       <div style={{ position: "absolute", inset: 0, opacity: 1 - gone, translate: `0 ${-90 * gone}px` }}>
         {gone < 1 && (

@@ -3,7 +3,9 @@ import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame, 
 import { color } from "../theme.ts";
 import { Backdrop, Finish } from "./Backdrop.tsx";
 import { Block } from "./Block.tsx";
+import { Music } from "./Sound.tsx";
 import { FONT } from "./fonts.ts";
+import type { Track } from "../lib/music.ts";
 import { screenPart } from "../lib/screens.ts";
 import { AppPhone } from "../three/AppPhone.tsx";
 import { FLAT, Helix3D, HelixLights } from "../three/Helix3D.tsx";
@@ -176,6 +178,7 @@ export const Hook: React.FC<{ children: string; accent?: string }> = ({ children
 
 type Props = {
   endAt: number;
+  music: Track;
   endCard: EndCardProps;
   /** Colour that fills the background as `flood` goes 0 → 1. */
   accent?: string;
@@ -183,8 +186,8 @@ type Props = {
   children: ReactNode;
 };
 
-/** Background, brand row and end card shared by every video. */
-export const Stage: React.FC<Props> = ({ endAt, endCard, accent, flood, children }) => {
+/** Background, brand row, music and end card shared by every video. */
+export const Stage: React.FC<Props> = ({ endAt, music, endCard, accent, flood, children }) => {
   // The video leaves before the end card arrives, so their texts never overlap.
   const leaving = interpolate(useCurrentFrame(), [endAt - 8, endAt], [1, 0], clamp);
   return (
@@ -202,6 +205,7 @@ export const Stage: React.FC<Props> = ({ endAt, endCard, accent, flood, children
         <EndCard {...endCard} />
       </Sequence>
       <Finish />
+      <Music track={music} endAt={endAt} />
     </AbsoluteFill>
   );
 };

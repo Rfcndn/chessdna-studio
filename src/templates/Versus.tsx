@@ -106,7 +106,7 @@ export const Versus: React.FC<VersusProps> = ({ lang, hook, names, traits, takea
   const line = { textAlign: "center", fontSize: 52, lineHeight: 1.25, fontWeight: 700, textWrap: "balance" } as const;
 
   return (
-    <Stage endAt={time.endAt} endCard={endCard}>
+    <Stage endAt={time.endAt} music="duel" endCard={endCard}>
       <SoftHelix back={0.35 + 0.65 * reading} x={540} />
       <div style={{ position: "absolute", inset: 0, opacity: 1 - gone, translate: `0 ${-90 * gone}px` }}>
         {gone < 1 && (

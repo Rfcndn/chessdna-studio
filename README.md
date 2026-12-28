@@ -50,5 +50,6 @@ The player on them is an example; the matching is the app's own.
 - Grandmaster numbers: the profiles bundled with ChessDNA.
 - App screens: ChessDNA (GPL v3) with public Lichess games of the bots maia1 and maia9, names replaced.
 - 3D pieces, board, phone and helix: built in code (`src/three/`), no models.
-- Font: Archivo (SIL OFL 1.1). Sounds: `scripts/make-sfx.ts`.
+- Font: Archivo (SIL OFL 1.1). Sounds and music: made in code by
+  `scripts/make-sfx.ts` and `scripts/make-music.ts`.
 - [Remotion](https://www.remotion.dev/docs/license) has its own licence, free for individuals and teams of up to three.

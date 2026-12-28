@@ -78,7 +78,7 @@ const Line: React.FC<{ index: number; children: string }> = ({ index, children }
 export const Feature: React.FC<FeatureProps> = ({ lang, hook, lines, scenes, endCard }) => {
   const reading = useRise(time.phoneAt, 30);
   return (
-    <Stage endAt={time.endAt} endCard={{ ...endCard, line: strings[lang].featureLine }}>
+    <Stage endAt={time.endAt} music="flow" endCard={{ ...endCard, line: strings[lang].featureLine }}>
       <SoftHelix back={reading} />
       <AppLayer top={408} line>
         <Tour scenes={scenes.map(({ file, boxes }) => ({ file: screenFile(file, lang), boxes }))} />

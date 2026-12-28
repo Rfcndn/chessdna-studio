@@ -73,7 +73,7 @@ export const BestMove: React.FC<BestMoveProps> = ({ lang, hook, puzzle, takeaway
   const tense = left < 0.4 ? 0.75 + 0.35 * Math.abs(Math.sin(frame * 0.2)) : 1;
 
   return (
-    <Stage endAt={time.endAt} endCard={{ ...endCard, line: t.reviewLine, review: screenFile(appScreen("review").file, lang) }} accent={color.pink} flood={mate ? close : 0}>
+    <Stage endAt={time.endAt} music="riddle" endCard={{ ...endCard, line: t.reviewLine, review: screenFile(appScreen("review").file, lang) }} accent={color.pink} flood={mate ? close : 0}>
       {/* The board fades out where the text stands. */}
       <div
         style={{

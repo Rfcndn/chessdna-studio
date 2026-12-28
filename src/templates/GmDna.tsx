@@ -29,7 +29,7 @@ export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, screen, t
   const drift = interpolate(frame, [0, time.endAt], [0, 1], clamp);
 
   return (
-    <Stage endAt={time.endAt} endCard={endCard} accent={accent} flood={styled}>
+    <Stage endAt={time.endAt} music="flow" endCard={endCard} accent={accent} flood={styled}>
       {/* The helix fades out where the text stands. */}
       <div
         style={{
