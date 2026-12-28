@@ -12,10 +12,13 @@ Profil bağlantısı şimdilik tanıtım sayfasına gitsin. Uygulama Google Play
 açılınca Play Store bağlantısını koy ve `config.json` içinde `stage` değerini `live` yap.
 
 ## 2. Instagram
-1. developers.facebook.com → My Apps → Create App → Instagram kullanım senaryosu.
-2. "API setup with Instagram login" bölümünde kendi hesabını ekle, izinlerde
-   `instagram_business_basic` ve `instagram_business_content_publish` olsun.
-3. **Generate token** ile anahtarı üret, `IG_ACCESS_TOKEN` adıyla kaydet.
+Hesap herkese açık ve profesyonel (İçerik Üretici veya İşletme) olmalı. Facebook sayfası gerekmez.
+1. developers.facebook.com adresinde geliştirici olarak kaydol → **My Apps → Create App**.
+   Instagram için bir kullanım senaryosu görünüyorsa onu, yoksa **Other → Business** seç.
+2. Uygulamanın içinde **Instagram → API setup with Instagram login** bölümünü aç, kendi
+   hesabını ekle. İzinler: `instagram_business_basic` ve `instagram_business_content_publish`.
+   Yalnızca kendi hesabın kullanıldığı için uygulama incelemesi (App Review) gerekmez.
+3. Hesabın yanındaki **Generate token** ile anahtarı üret, `IG_ACCESS_TOKEN` adıyla kaydet.
 4. Anahtar 60 günde biter. Kendiliğinden yenilenmesi için: GitHub → Settings →
    Developer settings → Fine-grained tokens → yalnızca bu depo, **Environments: Read
    and write** ve **Secrets: Read and write** → `SECRETS_PAT` adıyla kaydet.
