@@ -21,7 +21,7 @@ for (const post of queue) {
     const { composition, props } = resolve(post, lang);
     const name = `out/${post.id}.${lang}`;
     writeFileSync(`${name}.props.json`, JSON.stringify(props));
-    run("npx", ["remotion", "render", composition, `${name}.mp4`, `--props=${name}.props.json`, "--codec=h264", "--crf=18", "--pixel-format=yuv420p", "--audio-codec=aac", "--enforce-audio-track", "--log=warn"]);
+    run("npx", ["remotion", "render", composition, `${name}.mp4`, `--props=${name}.props.json`, "--codec=h264", "--crf=18", "--pixel-format=yuv420p", "--audio-codec=aac", "--audio-bitrate=128k", "--enforce-audio-track", "--log=warn"]);
     if (sheet) {
       run("ffmpeg", ["-loglevel", "error", "-y", "-i", `${name}.mp4`, "-vf", "fps=2/3,scale=324:-1,tile=6x2:padding=8", "-frames:v", "1", `${name}.sheet.jpg`]);
     }
