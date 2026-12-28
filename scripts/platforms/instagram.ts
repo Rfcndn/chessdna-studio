@@ -1,17 +1,29 @@
-// Reels through the Instagram API with Instagram Login.
+// Reels through the Instagram API with Unified Login, the setup Meta gives new apps.
 // https://developers.facebook.com/docs/instagram-platform/content-publishing
 import { setTimeout as sleep } from "node:timers/promises";
 import { call, Refused } from "./http.ts";
 
-const HOST = `https://graph.instagram.com/${process.env.IG_API_VERSION || "v24.0"}`;
+const HOST = `https://graph.facebook.com/${process.env.IG_API_VERSION || "v27.0"}`;
 
 export type Upload = { token: string; videoUrl: string; caption: string };
+
+/** The token belongs to the business portfolio, so /me is not the Instagram account. */
+export const findAccount = async (token: string): Promise<{ id: string; username: string }> => {
+  const { body } = await call("Instagram account", `${HOST}/me/assigned_instagram_accounts?fields=id,username`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  const accounts: { id: string; username: string }[] = body.data ?? [];
+  const [only] = accounts;
+  if (!only || accounts.length > 1) {
+    throw new Refused(`The Instagram token must reach exactly one account, it reaches ${accounts.length}`);
+  }
+  return only;
+};
 
 /** Everything that can fail harmlessly: Instagram fetches and checks the video. */
 export const prepare = async ({ token, videoUrl, caption }: Upload): Promise<{ account: string; container: string }> => {
   const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
-  const me = await call("Instagram account", `${HOST}/me?fields=user_id,username`, { headers });
-  const account = String(me.body.user_id);
+  const { id: account } = await findAccount(token);
 
   const made = await call("Instagram container", `${HOST}/${account}/media`, {
     method: "POST",

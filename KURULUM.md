@@ -13,15 +13,18 @@ açılınca Play Store bağlantısını koy ve `config.json` içinde `stage` de�
 
 ## 2. Instagram
 Hesap herkese açık ve profesyonel (İçerik Üretici veya İşletme) olmalı. Facebook sayfası gerekmez.
-1. developers.facebook.com adresinde geliştirici olarak kaydol → **My Apps → Create App**.
-   Instagram için bir kullanım senaryosu görünüyorsa onu, yoksa **Other → Business** seç.
-2. Uygulamanın içinde **Instagram → API setup with Instagram login** bölümünü aç, kendi
-   hesabını ekle. İzinler: `instagram_business_basic` ve `instagram_business_content_publish`.
-   Yalnızca kendi hesabın kullanıldığı için uygulama incelemesi (App Review) gerekmez.
-3. Hesabın yanındaki **Generate token** ile anahtarı üret, `IG_ACCESS_TOKEN` adıyla kaydet.
-4. Anahtar 60 günde biter. Kendiliğinden yenilenmesi için: GitHub → Settings →
-   Developer settings → Fine-grained tokens → yalnızca bu depo, **Environments: Read
-   and write** ve **Secrets: Read and write** → `SECRETS_PAT` adıyla kaydet.
+1. developers.facebook.com → **My Apps → Create App** → kullanım amacı **Manage messaging
+   & content on Instagram**. Uygulama bir işletme portföyüne bağlı olmalı; portföyün
+   doğrulanması ve uygulama incelemesi (App Review) kendi hesabın için gerekmez.
+2. **Permissions and features** → `instagram_basic` ve `instagram_content_publish` izinlerini ekle.
+3. **Facebook Login for Business → Configurations → Create configuration**: System-user
+   access token, süre **Never**, yalnızca Instagram hesabı ve yukarıdaki iki izin.
+   Hazır şablonu kullanma; reklam ve mesaj yetkisi de ister.
+4. **App roles → Add People → Instagram Tester** ile hesabı davet et, daveti Instagram'da
+   Ayarlar → Uygulamalar ve İnternet Siteleri bölümünden kabul et.
+5. **API setup with Unified login → Generate token** ile anahtarı üret, `IG_ACCESS_TOKEN`
+   adıyla kaydet. Süresi dolmaz; uygulama veya hesap portföyden çıkarılırsa çalışmaz.
+6. Actions → **Check Instagram access** anahtarın hangi hesaba ulaştığını gösterir, bir şey yayınlamaz.
 
 ## 3. YouTube
 1. console.cloud.google.com → yeni proje → **YouTube Data API v3** aç.
@@ -52,7 +55,6 @@ Google'ın denetim formunu doldurmak gerekir.
 ## 6. Başlatma
 ```
 gh workflow enable schedule.yml
-gh workflow enable refresh-token.yml
 ```
 Pazartesi, çarşamba ve cuma 19:17'de sıradaki onaylı video yayınlanır.
 Haftalık içerik için claude.ai/code üzerinde bu depoya haftalık bir görev aç ve
