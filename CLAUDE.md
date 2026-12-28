@@ -8,8 +8,9 @@ one JSON per post, published in file name order. Schema: `src/lib/schema.ts`.
 - Never edit `content/published.json`, `data/`, or a post already listed in it.
 - Never push to `main`, merge, enable workflows or run Publish. Open a pull request.
 - No photos, no Lichess or Chess.com logos, no wording that suggests they endorse us.
-- The app is in beta: do not write that it is on Google Play. `config.json` holds
-  the call to action; the owner changes `stage` to `live` on release day.
+- The app is not released yet: do not write that it can be downloaded, and do not ask
+  for testers. `config.json` holds the call to action; the owner changes `stage` from
+  `soon` to `live` on release day.
 - Videos show real screens of the app from `public/app/`, listed in `data/screens.json`.
   Never draw or edit one. The post picks them: `gm` selects the style page where that
   grandmaster is the closest match (a `style-match` needs one whose style the page shows,

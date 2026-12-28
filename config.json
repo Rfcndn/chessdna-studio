@@ -1,14 +1,14 @@
 {
   "langs": ["en"],
-  "stage": "beta",
+  "stage": "soon",
   "endCard": {
-    "beta": {
-      "en": { "line": "Which grandmaster do you play like?", "action": "Join the free beta. Link in bio." },
-      "tr": { "line": "Sen hangi büyükusta gibi oynuyorsun?", "action": "Ücretsiz testlere katıl. Bağlantı profilde." }
+    "soon": {
+      "en": { "line": "Which grandmaster do you play like?", "action": "Coming soon to Google Play" },
+      "tr": { "line": "Sen hangi büyükusta gibi oynuyorsun?", "action": "Yakında Google Play'de" }
     },
     "live": {
-      "en": { "line": "Which grandmaster do you play like?", "action": "ChessDNA. Free on Google Play." },
-      "tr": { "line": "Sen hangi büyükusta gibi oynuyorsun?", "action": "ChessDNA. Google Play'de ücretsiz." }
+      "en": { "line": "Which grandmaster do you play like?", "action": "Free on Google Play. Link in bio." },
+      "tr": { "line": "Sen hangi büyükusta gibi oynuyorsun?", "action": "Google Play'de ücretsiz. Bağlantı profilde." }
     }
   }
 }
