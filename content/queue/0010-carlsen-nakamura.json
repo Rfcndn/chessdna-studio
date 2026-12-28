@@ -1,0 +1,39 @@
+{
+  "id": "0010-carlsen-nakamura",
+  "template": "versus",
+  "gms": [
+    {
+      "gm": "Magnus Carlsen",
+      "displayName": "Magnus Carlsen"
+    },
+    {
+      "gm": "Hikaru Nakamura",
+      "displayName": "Hikaru Nakamura"
+    }
+  ],
+  "traits": [
+    "prophylaxis",
+    "opening_flexibility",
+    "center_character",
+    "endgame_transition",
+    "bishop_style"
+  ],
+  "text": {
+    "en": {
+      "hook": "*Carlsen or Nakamura:* whose side are you on?",
+      "takeaway": "Carlsen stops your idea first. Nakamura would rather play his own."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Carlsen vs Nakamura in five numbers",
+      "description": "We measured how 125 grandmasters play and put two of today's biggest names side by side. Whose chess is closer to yours?",
+      "tags": [
+        "chess",
+        "magnuscarlsen",
+        "hikarunakamura",
+        "chessdna"
+      ]
+    }
+  }
+}

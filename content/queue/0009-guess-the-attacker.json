@@ -1,0 +1,42 @@
+{
+  "id": "0009-guess-the-attacker",
+  "template": "guess-gm",
+  "gm": "Anderssen",
+  "options": [
+    {
+      "gm": "Alekhine",
+      "displayName": "Alexander Alekhine"
+    },
+    {
+      "gm": "Lasker",
+      "displayName": "Emanuel Lasker"
+    },
+    {
+      "gm": "Anderssen",
+      "displayName": "Adolf Anderssen"
+    }
+  ],
+  "traits": [
+    "sharpness",
+    "queen_usage",
+    "knight_outposts",
+    "prophylaxis"
+  ],
+  "text": {
+    "en": {
+      "hook": "Few masters were *this sharp*. Who is it?"
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Sharpness 95, prophylaxis 1: who is it?",
+      "description": "Hint: this player won the Immortal Game. Which number gave it away?",
+      "tags": [
+        "chess",
+        "chessquiz",
+        "chesshistory",
+        "chessdna"
+      ]
+    }
+  }
+}

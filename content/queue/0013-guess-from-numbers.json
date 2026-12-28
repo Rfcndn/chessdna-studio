@@ -1,0 +1,42 @@
+{
+  "id": "0013-guess-from-numbers",
+  "template": "guess-gm",
+  "gm": "Viswanathan Anand",
+  "options": [
+    {
+      "gm": "Viswanathan Anand",
+      "displayName": "Viswanathan Anand"
+    },
+    {
+      "gm": "Kramnik",
+      "displayName": "Vladimir Kramnik"
+    },
+    {
+      "gm": "Magnus Carlsen",
+      "displayName": "Magnus Carlsen"
+    }
+  ],
+  "traits": [
+    "center_character",
+    "knight_outposts",
+    "bishop_bias",
+    "bishop_style"
+  ],
+  "text": {
+    "en": {
+      "hook": "Which champion prefers *knights* to bishops?"
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Three world champions, four numbers: who is it?",
+      "description": "One of these champions trusts knights far more than bishops. Write your guess before the timer runs out!",
+      "tags": [
+        "chess",
+        "chessquiz",
+        "worldchampion",
+        "chessdna"
+      ]
+    }
+  }
+}

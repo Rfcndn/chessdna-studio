@@ -1,0 +1,23 @@
+{
+  "id": "0011-only-one-move",
+  "template": "best-move",
+  "puzzleId": "v0MUo",
+  "text": {
+    "en": {
+      "hook": "Two kings, two pawns. Only *one move* wins",
+      "takeaway": "Zugzwang. Black has to move, and every move loses the pawn."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Two kings, two pawns, one winning move",
+      "description": "It looks like a dead draw. White wins by making Black move. Would you have found it in your own game?",
+      "tags": [
+        "chess",
+        "chesspuzzle",
+        "chessendgame",
+        "zugzwang"
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "0007-five-seconds",
+  "template": "best-move",
+  "puzzleId": "7Mdtt",
+  "text": {
+    "en": {
+      "hook": "You have *5 seconds* to find mate in 3",
+      "takeaway": "The rook drags the king into the corner. The queen does the rest."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Mate in 3: can you find it in 5 seconds?",
+      "description": "White to move. How much of it did you see before the timer ran out?",
+      "tags": [
+        "chess",
+        "chesspuzzle",
+        "chesstactics",
+        "matein3"
+      ]
+    }
+  }
+}
