@@ -68,7 +68,7 @@ describe("instagram platform", () => {
 
   it("throws Refused when container status is ERROR", async () => {
     mockFetch((url) => {
-      if (url.includes("/me?")) return jsonRes({ user_id: "123" });
+      if (url.includes("/me/assigned_instagram_accounts?")) return jsonRes({ data: [{ id: "123", username: "chessdna" }] });
       if (url.endsWith("/123/media")) return jsonRes({ id: "cont-1" });
       if (url.includes("/cont-1?fields=status_code")) {
         return jsonRes({ status_code: "ERROR", status: "bad codec" });
@@ -81,6 +81,20 @@ describe("instagram platform", () => {
     assert.equal(err instanceof Refused, true);
     assert.match(err.message, /bad codec/);
   });
+
+  for (const accounts of [[], [{ id: "1" }, { id: "2" }]]) {
+    it(`uploads nothing when the token reaches ${accounts.length} accounts`, async () => {
+      mockFetch((url) => {
+        if (url.includes("/me/assigned_instagram_accounts?")) return jsonRes({ data: accounts });
+        throw new Error(`Unexpected URL: ${url}`);
+      });
+      const err = await captureRejection(() =>
+        igPrepare({ token: secretToken, videoUrl: "https://cdn.example/v.mp4", caption: "hi" }),
+      );
+      assert.equal(err instanceof Refused, true);
+      assert.match(err.message, /exactly one account/);
+    });
+  }
 
   it("succeeds even if permalink fetch fails after publish", async () => {
     mockFetch((url) => {
