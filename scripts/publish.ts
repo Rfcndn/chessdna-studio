@@ -89,7 +89,7 @@ const send = async (key: string, file: string, videoUrl: string) => {
 
   await attempt(
     "instagram",
-    () => instagram.prepare({ token: need("IG_ACCESS_TOKEN"), videoUrl, caption: text.text }),
+    () => instagram.prepare({ token: need("IG_ACCESS_TOKEN"), videoUrl, caption: `${text.title}\n\n${text.text}` }),
     async (prepared) => ({ url: await instagram.publish(need("IG_ACCESS_TOKEN"), prepared) }),
   );
 

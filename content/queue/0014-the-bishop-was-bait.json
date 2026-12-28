@@ -11,12 +11,12 @@
   "post": {
     "en": {
       "title": "Black just took a bishop. Big mistake",
-      "description": "White has a forced mate in 3. Did you find the first move, or did you want to save the queen?",
+      "description": "White to move and mate in 3. What is the first move? Write it in the comments.",
       "tags": [
         "chess",
         "chesspuzzle",
         "chesstactics",
-        "queensacrifice"
+        "matein3"
       ]
     }
   }

@@ -11,12 +11,12 @@
   "post": {
     "en": {
       "title": "Two kings, two pawns, one winning move",
-      "description": "It looks like a dead draw. White wins by making Black move. Would you have found it in your own game?",
+      "description": "White to move. It looks like a dead draw, but one move wins. Which one? Write it in the comments.",
       "tags": [
         "chess",
         "chesspuzzle",
         "chessendgame",
-        "zugzwang"
+        "pawnendgame"
       ]
     }
   }
