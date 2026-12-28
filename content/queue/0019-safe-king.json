@@ -1,0 +1,23 @@
+{
+  "id": "0019-safe-king",
+  "template": "best-move",
+  "puzzleId": "tt2EC",
+  "text": {
+    "en": {
+      "hook": "White's king looks safe. *It is not*",
+      "takeaway": "The rook pulls the king out. The queen mates from the corner."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "White's king looks safe. Black mates in 2",
+      "description": "Black to move. Did you see it before the timer ran out?",
+      "tags": [
+        "chess",
+        "chesspuzzle",
+        "chesstactics",
+        "matein2"
+      ]
+    }
+  }
+}

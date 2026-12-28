@@ -1,0 +1,42 @@
+{
+  "id": "0021-guess-the-queen",
+  "template": "guess-gm",
+  "gm": "Alireza Firouzja",
+  "options": [
+    {
+      "gm": "Ian Nepomniachtchi",
+      "displayName": "Ian Nepomniachtchi"
+    },
+    {
+      "gm": "Hikaru Nakamura",
+      "displayName": "Hikaru Nakamura"
+    },
+    {
+      "gm": "Alireza Firouzja",
+      "displayName": "Alireza Firouzja"
+    }
+  ],
+  "traits": [
+    "queen_usage",
+    "knight_outposts",
+    "flank_bias",
+    "endgame_transition"
+  ],
+  "text": {
+    "en": {
+      "hook": "This queen *never rests*. Whose is it?"
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Whose queen is this? Guess from four numbers",
+      "description": "Three attacking players of today, one very busy queen. Write your guess before the timer runs out!",
+      "tags": [
+        "chess",
+        "chessquiz",
+        "grandmaster",
+        "chessdna"
+      ]
+    }
+  }
+}

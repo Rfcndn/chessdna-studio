@@ -1,0 +1,31 @@
+{
+  "id": "0025-gukesh-dna",
+  "template": "gm-dna",
+  "gm": "Gukesh D",
+  "displayName": "Gukesh Dommaraju",
+  "traits": [
+    "opening_flexibility",
+    "queen_usage",
+    "prophylaxis",
+    "bishop_style",
+    "endgame_transition"
+  ],
+  "text": {
+    "en": {
+      "hook": "Five numbers that explain *Gukesh*",
+      "takeaway": "The queens stay on. Only a handful trade them later."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Gukesh's chess DNA in five numbers",
+      "description": "We measured how 125 grandmasters play. Look at the last number: Gukesh is in no hurry to reach the endgame. Are you?",
+      "tags": [
+        "chess",
+        "gukesh",
+        "grandmaster",
+        "chessdna"
+      ]
+    }
+  }
+}

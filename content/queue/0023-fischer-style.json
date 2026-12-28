@@ -1,0 +1,32 @@
+{
+  "id": "0023-fischer-style",
+  "template": "style-match",
+  "pieces": [
+    "Q",
+    "R",
+    "K"
+  ],
+  "gm": "Fischer",
+  "text": {
+    "en": {
+      "hook": "Do these 3 things? You play like *Fischer*",
+      "clues": [
+        "You trade queens without fear",
+        "Your rook gets to the open file first",
+        "Your king walks forward in the endgame"
+      ]
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Do these 3 things? You play like Fischer",
+      "description": "Everyone remembers the attacks. How many of these three endgame habits do you have?",
+      "tags": [
+        "chess",
+        "chessplayer",
+        "bobbyfischer",
+        "chessdna"
+      ]
+    }
+  }
+}

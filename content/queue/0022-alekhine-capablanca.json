@@ -1,0 +1,39 @@
+{
+  "id": "0022-alekhine-capablanca",
+  "template": "versus",
+  "gms": [
+    {
+      "gm": "Alekhine",
+      "displayName": "Alexander Alekhine"
+    },
+    {
+      "gm": "Capablanca",
+      "displayName": "José Capablanca"
+    }
+  ],
+  "traits": [
+    "opening_flexibility",
+    "endgame_transition",
+    "bishop_bias",
+    "center_character",
+    "rook_style"
+  ],
+  "text": {
+    "en": {
+      "hook": "34 games, one title, *two opposite minds*",
+      "takeaway": "Alekhine keeps you guessing. Capablanca heads for the endgame."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Alekhine vs Capablanca: two opposite minds",
+      "description": "They met for the world title in 1927 and needed 34 games. Whose way of playing is closer to yours?",
+      "tags": [
+        "chess",
+        "alekhine",
+        "capablanca",
+        "chessdna"
+      ]
+    }
+  }
+}

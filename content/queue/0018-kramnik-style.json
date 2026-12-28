@@ -1,0 +1,32 @@
+{
+  "id": "0018-kramnik-style",
+  "template": "style-match",
+  "pieces": [
+    "P",
+    "N",
+    "B"
+  ],
+  "gm": "Kramnik",
+  "text": {
+    "en": {
+      "hook": "You may play like *Kramnik* and not know it",
+      "clues": [
+        "You would rather squeeze than attack",
+        "Your knight sits where no pawn can hit it",
+        "You improve your worst piece first"
+      ]
+    }
+  },
+  "post": {
+    "en": {
+      "title": "You may play like Kramnik and not know it",
+      "description": "Three quiet habits that win games. How many of them are yours?",
+      "tags": [
+        "chess",
+        "chessplayer",
+        "kramnik",
+        "chessdna"
+      ]
+    }
+  }
+}

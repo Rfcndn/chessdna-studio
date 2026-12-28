@@ -1,0 +1,42 @@
+{
+  "id": "0017-guess-the-star",
+  "template": "guess-gm",
+  "gm": "Hikaru Nakamura",
+  "options": [
+    {
+      "gm": "Magnus Carlsen",
+      "displayName": "Magnus Carlsen"
+    },
+    {
+      "gm": "Hikaru Nakamura",
+      "displayName": "Hikaru Nakamura"
+    },
+    {
+      "gm": "Fabiano Caruana",
+      "displayName": "Fabiano Caruana"
+    }
+  ],
+  "traits": [
+    "knight_outposts",
+    "bishop_style",
+    "prophylaxis",
+    "endgame_transition"
+  ],
+  "text": {
+    "en": {
+      "hook": "Three stars of today. *Which one is this?*"
+    }
+  },
+  "post": {
+    "en": {
+      "title": "Three stars of today, four numbers: who is it?",
+      "description": "One number rules out Carlsen, another one Caruana. Write your guess before the timer runs out!",
+      "tags": [
+        "chess",
+        "chessquiz",
+        "grandmaster",
+        "chessdna"
+      ]
+    }
+  }
+}

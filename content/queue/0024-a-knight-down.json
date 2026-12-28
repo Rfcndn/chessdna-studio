@@ -1,0 +1,23 @@
+{
+  "id": "0024-a-knight-down",
+  "template": "best-move",
+  "puzzleId": "8PYg9",
+  "text": {
+    "en": {
+      "hook": "White is *a knight down*. Find the win",
+      "takeaway": "The rook gives itself up, and nobody can stop the f-pawn."
+    }
+  },
+  "post": {
+    "en": {
+      "title": "White is a knight down and still wins",
+      "description": "White to move. Count the squares to the last rank and try again. Did you find it?",
+      "tags": [
+        "chess",
+        "chesspuzzle",
+        "chessendgame",
+        "passedpawn"
+      ]
+    }
+  }
+}
