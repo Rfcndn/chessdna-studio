@@ -25,9 +25,7 @@ export const Block: React.FC<Props> = ({ name, top, height, left = 72, width = 9
     void document.fonts.ready.then(() => {
       const el = ref.current;
       if (!stale && el && (el.scrollHeight > height + 2 || el.scrollWidth > width + 2)) {
-        cancelRender(
-          new Error(`"${name}" does not fit: needs ${el.scrollWidth}x${el.scrollHeight}, has ${width}x${height}`),
-        );
+        cancelRender(new Error(`"${name}" does not fit: needs ${el.scrollWidth}x${el.scrollHeight}, has ${width}x${height}`));
       }
       continueRender(handle);
     });

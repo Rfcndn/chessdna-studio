@@ -4,7 +4,7 @@
   "puzzleId": "BzhuP",
   "text": {
     "en": {
-      "hook": "This queen move looks like a blunder",
+      "hook": "This queen move looks like a *blunder*",
       "takeaway": "Smothered mate. The king is trapped by its own pieces."
     }
   },

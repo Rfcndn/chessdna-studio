@@ -8,7 +8,8 @@ Ayarların yeri: depo → Settings → Secrets and variables → Actions → Var
 
 ## 1. Hesaplar
 Instagram (Ayarlar → Hesap türü → **Profesyonel**), YouTube kanalı ve TikTok.
-Hepsinde profil bağlantısı aynı tanıtım sayfasına gitsin.
+Profil bağlantısı şimdilik tanıtım sayfasına gitsin. Uygulama Google Play'de herkese
+açılınca Play Store bağlantısını koy ve `config.json` içinde `stage` değerini `live` yap.
 
 ## 2. Instagram
 1. developers.facebook.com → My Apps → Create App → Instagram kullanım senaryosu.

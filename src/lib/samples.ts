@@ -24,13 +24,33 @@ export const samples = {
   styleMatch: {
     id: "0000-sample-style-match",
     template: "style-match",
-    style: "aggressive",
-    gms: [
-      { gm: "Kasparov", displayName: "Garry Kasparov" },
-      { gm: "Alexei Shirov", displayName: "Alexei Shirov" },
-      { gm: "Anderssen", displayName: "Adolf Anderssen" },
-    ],
+    pieces: ["N", "Q", "B"],
+    gm: "Alexei Shirov",
     text: { en: { hook: "Which grandmaster do you play like?", clues: ["You attack first", "You keep queens on", "You love a mess"] } },
     post,
   } satisfies Of<"style-match">,
+  versus: {
+    id: "0000-sample-versus",
+    template: "versus",
+    gms: [
+      { gm: "Kasparov", displayName: "Garry Kasparov" },
+      { gm: "Karpov", displayName: "Anatoly Karpov" },
+    ],
+    traits: ["queen_usage", "prophylaxis", "sharpness", "rook_style", "knight_outposts"],
+    text: { en: { hook: "Who plays like you?", takeaway: "Two world champions, two ways to win." } },
+    post,
+  } satisfies Of<"versus">,
+  guessGm: {
+    id: "0000-sample-guess-gm",
+    template: "guess-gm",
+    gm: "Capablanca",
+    options: [
+      { gm: "Alekhine", displayName: "Alexander Alekhine" },
+      { gm: "Capablanca", displayName: "José Raúl Capablanca" },
+      { gm: "Kasparov", displayName: "Garry Kasparov" },
+    ],
+    traits: ["rook_style", "endgame_transition", "prophylaxis", "sharpness"],
+    text: { en: { hook: "Which world champion is this?" } },
+    post,
+  } satisfies Of<"guess-gm">,
 };

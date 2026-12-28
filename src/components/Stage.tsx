@@ -1,9 +1,16 @@
 import type { ReactNode } from "react";
 import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame, Easing } from "remotion";
 import { color } from "../theme.ts";
+import { Backdrop, Finish } from "./Backdrop.tsx";
 import { Block } from "./Block.tsx";
+import { Music } from "./Sound.tsx";
 import { FONT } from "./fonts.ts";
-import { Helix } from "./Helix.tsx";
+import type { Track } from "../lib/music.ts";
+import { screenPart } from "../lib/screens.ts";
+import { AppPhone } from "../three/AppPhone.tsx";
+import { FLAT, Helix3D, HelixLights } from "../three/Helix3D.tsx";
+import { useScreen } from "../three/Phone3D.tsx";
+import { Studio3D } from "../three/Studio3D.tsx";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
@@ -18,71 +25,187 @@ const Wordmark: React.FC<{ size: number }> = ({ size }) => (
   </span>
 );
 
-const EndCard: React.FC<{ line: string; action: string }> = ({ line, action }) => {
-  const inn = useRise(0, 14);
-  const late = useRise(14, 14);
+/** The app's review screen; the verdict on a move comes out of it. */
+const ReviewPhone: React.FC<{ file: string }> = ({ file }) => {
+  const frame = useCurrentFrame();
+  const texture = useScreen(file);
+  const rise = useRise(0, 24);
+  const out = useRise(16, 22);
+  if (!texture) return null;
   return (
-    <AbsoluteFill style={{ background: color.bg, opacity: inn }}>
-      <Helix x={540} top={-40} height={2000} radius={430} turn={1100} rungs={[]} opacity={0.12} />
-      <Img
-        src={staticFile("mark.png")}
-        style={{ position: "absolute", left: 290, top: 330, width: 500, height: 500, scale: String(0.9 + 0.1 * inn) }}
-      />
-      <Block name="end card name" top={820} height={130} style={{ textAlign: "center" }}>
-        <Wordmark size={104} />
-      </Block>
-      <Block
-        name="end card line"
-        top={990}
-        height={190}
-        style={{ textAlign: "center", fontSize: 68, lineHeight: 1.2, fontWeight: 700, textWrap: "balance" }}
-      >
-        {line}
-      </Block>
-      <Block
-        name="end card action"
-        top={1240}
-        height={130}
-        style={{
-          textAlign: "center",
-          fontSize: 46,
-          lineHeight: 1.35,
-          fontWeight: 500,
-          color: color.cyan,
-          opacity: late,
-          textWrap: "balance",
-        }}
-      >
-        {action}
-      </Block>
+    <AppPhone
+      texture={texture}
+      phone={{ y: 860, scale: 1.6 }}
+      rise={rise}
+      sway={Math.sin(frame * 0.04)}
+      from={-1}
+      cards={[{ box: screenPart("review", "verdict"), out, to: { y: 342, scale: 2.7 }, glow: "#8a3440" }]}
+    />
+  );
+};
+
+type EndCardProps = {
+  line: string;
+  action: string;
+  /** Picture of the app's review screen, instead of the logo. */
+  review?: string;
+};
+
+const EndCard: React.FC<EndCardProps> = ({ line, action, review }) => {
+  const frame = useCurrentFrame();
+  const inn = useRise(0, 16);
+  const said = useRise(8, 16);
+  const late = useRise(18, 16);
+  // The phone needs more room than the logo.
+  const down = review ? 100 : 0;
+  const breath = 1 + 0.012 * Math.sin(frame * 0.16);
+  return (
+    <AbsoluteFill>
+      <Backdrop flood={inn} />
+      <AbsoluteFill style={{ opacity: inn }}>
+        <AbsoluteFill style={{ opacity: 0.55 }}>
+          <Studio3D view={{ ...FLAT, distance: FLAT.distance * (0.9 + 0.1 * inn) }}>
+            <HelixLights />
+            <Helix3D x={540} radius={410} turn={1250} thickness={26} gap={104} brightness={0.34} speed={0.02} tilt={0.22} z={-6} />
+          </Studio3D>
+        </AbsoluteFill>
+        <AbsoluteFill style={{ background: "radial-gradient(620px 760px at 50% 44%, #080c0ff2 35%, transparent 100%)" }} />
+        {review ? (
+          <AbsoluteFill style={{ maskImage: "linear-gradient(180deg, #000 780px, transparent 905px)" }}>
+            <Studio3D view={FLAT} reflections={0.9}>
+              <HelixLights />
+              <ReviewPhone file={review} />
+            </Studio3D>
+          </AbsoluteFill>
+        ) : (
+          <Img
+            src={staticFile("mark.png")}
+            style={{
+              position: "absolute",
+              left: 240,
+              top: 250,
+              width: 600,
+              height: 600,
+              scale: String((0.82 + 0.18 * inn) * breath),
+              // Crushes the image's own dark background to black, which "screen" drops.
+              filter: "contrast(1.35) brightness(1.1)",
+              mixBlendMode: "screen",
+              maskImage: "radial-gradient(circle, #000 52%, transparent 68%)",
+            }}
+          />
+        )}
+        <Block name="end card name" top={800 + down} height={150} style={{ textAlign: "center" }}>
+          <Wordmark size={122} />
+        </Block>
+        <Block
+          name="end card line"
+          top={980 + down}
+          height={190}
+          style={{
+            textAlign: "center",
+            fontSize: 74,
+            lineHeight: 1.15,
+            fontWeight: 700,
+            letterSpacing: "-0.015em",
+            textWrap: "balance",
+            opacity: said,
+            translate: `0 ${(1 - said) * 30}px`,
+          }}
+        >
+          {line}
+        </Block>
+        <Block
+          name="end card action"
+          top={1236 + down}
+          height={116}
+          left={110}
+          width={860}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 58,
+            background: color.cyan,
+            color: "#041014",
+            fontSize: action.length > 34 ? 39 : 45,
+            fontWeight: 750,
+            whiteSpace: "nowrap",
+            boxShadow: `0 0 ${60 + 20 * Math.sin(frame * 0.16)}px ${color.cyan}66`,
+            opacity: late,
+            scale: String(0.92 + 0.08 * late),
+          }}
+        >
+          {action}
+        </Block>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-export const Hook: React.FC<{ children: string }> = ({ children }) => (
-  <Block
-    name="hook"
-    top={210}
-    height={184}
-    style={{ fontSize: 78, lineHeight: 1.12, fontWeight: 900, letterSpacing: "-0.02em", textWrap: "balance" }}
-  >
-    {children}
-  </Block>
-);
+/** Longer hooks get smaller, slightly narrower letters, always on two lines. */
+const hookType = (length: number) =>
+  length <= 26
+    ? { fontSize: 108, fontStretch: "104%" }
+    : length <= 38
+      ? { fontSize: 94, fontStretch: "92%" }
+      : { fontSize: 80, fontStretch: "78%" };
 
-type Props = { endAt: number; endCard: { line: string; action: string }; children: ReactNode };
+/** Words between asterisks are set in the accent colour. */
+export const Hook: React.FC<{ children: string; accent?: string }> = ({ children, accent = color.cyan }) => {
+  const parts = children.split("*");
+  return (
+    <Block
+      name="hook"
+      top={200}
+      height={216}
+      style={{
+        ...hookType(children.replaceAll("*", "").length),
+        lineHeight: 1.02,
+        fontWeight: 850,
+        letterSpacing: "-0.025em",
+        textWrap: "balance",
+        textShadow: "0 4px 30px #000000b3",
+      }}
+    >
+      {parts.map((part, i) => (
+        <span key={i} style={i % 2 ? { color: accent, textShadow: `0 0 44px ${accent}80` } : undefined}>
+          {part}
+        </span>
+      ))}
+    </Block>
+  );
+};
 
-/** Background, brand row and end card shared by every video. */
-export const Stage: React.FC<Props> = ({ endAt, endCard, children }) => (
-  <AbsoluteFill style={{ background: color.bg, color: color.text, fontFamily: FONT }}>
-    <div style={{ position: "absolute", top: 130, left: 72 }}>
-      <Wordmark size={40} />
-    </div>
-    <Sequence durationInFrames={endAt + 14} layout="none">
-      {children}
-    </Sequence>
-    <Sequence from={endAt} layout="none">
-      <EndCard {...endCard} />
-    </Sequence>
-  </AbsoluteFill>
-);
+type Props = {
+  endAt: number;
+  music: Track;
+  endCard: EndCardProps;
+  /** Colour that fills the background as `flood` goes 0 → 1. */
+  accent?: string;
+  flood?: number;
+  children: ReactNode;
+};
+
+/** Background, brand row, music and end card shared by every video. */
+export const Stage: React.FC<Props> = ({ endAt, music, endCard, accent, flood, children }) => {
+  // The video leaves before the end card arrives, so their texts never overlap.
+  const leaving = interpolate(useCurrentFrame(), [endAt - 8, endAt], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ background: color.bg, color: color.text, fontFamily: FONT }}>
+      <Sequence durationInFrames={endAt} layout="none">
+        <Backdrop accent={accent} flood={flood} />
+        <AbsoluteFill style={{ opacity: leaving }}>
+          {children}
+          <div style={{ position: "absolute", top: 126, left: 72 }}>
+            <Wordmark size={44} />
+          </div>
+        </AbsoluteFill>
+      </Sequence>
+      <Sequence from={endAt} layout="none">
+        <EndCard {...endCard} />
+      </Sequence>
+      <Finish />
+      <Music track={music} endAt={endAt} />
+    </AbsoluteFill>
+  );
+};

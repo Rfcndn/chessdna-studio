@@ -1,81 +1,85 @@
 import { interpolate, useCurrentFrame } from "remotion";
+import { AppLayer } from "../components/AppLayer.tsx";
 import { Block } from "../components/Block.tsx";
-import { Helix } from "../components/Helix.tsx";
 import { Sound } from "../components/Sound.tsx";
-import { easeOut, Hook, Stage, useRise } from "../components/Stage.tsx";
+import { Hook, Stage, useRise } from "../components/Stage.tsx";
+import { TraitRow } from "../components/TraitRow.tsx";
 import type { GmDnaProps } from "../lib/resolve.ts";
+import { screenFile } from "../lib/screens.ts";
 import { gmDnaTiming as time } from "../lib/timing.ts";
 import { strings } from "../strings.ts";
 import { color, styleColor } from "../theme.ts";
+import { AppMatch } from "../three/AppMatch.tsx";
+import { FLAT, Helix3D, HelixLights } from "../three/Helix3D.tsx";
+import { Studio3D } from "../three/Studio3D.tsx";
 
-const FIRST_Y = 590;
-const ROW = 150;
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+/** Height of the first bar; its rung of the helix sits at the same height. */
+const FIRST_Y = 672;
+const ROW = 146;
 
-const Row: React.FC<{ index: number; label: string; value: number }> = ({ index, label, value }) => {
-  const frame = useCurrentFrame();
-  const at = time.firstRow + index * time.step;
-  const p = interpolate(frame, [at, at + 28], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: easeOut,
-  });
-  return (
-    <Block name={label} top={FIRST_Y + index * ROW - 62} height={112} left={330} width={678} style={{ opacity: 0.35 + 0.65 * Math.min(1, p * 3) }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", height: 80 }}>
-        <span style={{ fontSize: 46, fontWeight: 700, whiteSpace: "nowrap" }}>{label}</span>
-        <span style={{ fontSize: 68, fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{frame < at ? "?" : Math.round(value * p)}</span>
-      </div>
-      <div style={{ height: 14, borderRadius: 7, background: color.raised }}>
-        <div style={{ height: 14, borderRadius: 7, width: `${value * p}%`, background: color.cyan }} />
-      </div>
-    </Block>
-  );
-};
-
-export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, traits, takeaway, endCard }) => {
+export const GmDna: React.FC<GmDnaProps> = ({ lang, hook, name, style, screen, traits, takeaway, endCard }) => {
   const frame = useCurrentFrame();
   const t = strings[lang];
-  const intro = useRise(4, 20);
   const styled = useRise(time.styleAt);
+  const summed = useRise(time.rowAt + 12);
+  const accent = styleColor[style];
+  // The numbers make room for the app.
+  const gone = useRise(time.styleAt, 18);
+  const drift = interpolate(frame, [0, time.endAt], [0, 1], clamp);
 
   return (
-    <Stage endAt={time.endAt} endCard={endCard}>
+    <Stage endAt={time.endAt} music="flow" endCard={endCard} accent={accent} flood={styled}>
+      {/* The helix fades out where the text stands. */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: 1 - 0.85 * gone,
+          maskImage:
+            "linear-gradient(180deg, transparent 530px, #000 610px, #000 1270px, rgb(0 0 0 / 0.08) 1345px, rgb(0 0 0 / 0.08) 1530px, rgb(0 0 0 / 0.3) 1650px, transparent 1880px)",
+        }}
+      >
+        <Studio3D view={{ ...FLAT, distance: FLAT.distance * (1.02 - 0.02 * drift) }}>
+          <HelixLights />
+          <Helix3D
+            x={184}
+            radius={104}
+            turn={600}
+            thickness={19}
+            gap={73}
+            rungs={traits.map((_, i) => {
+              const at = time.firstRow + i * time.step;
+              return { y: FIRST_Y + i * ROW, lit: interpolate(frame, [at, at + 8, at + 40], [0, 1, 0.7], clamp) };
+            })}
+          />
+        </Studio3D>
+      </div>
       <Hook>{hook}</Hook>
-      <Block name="name" top={404} height={104} style={{ opacity: intro }}>
-        <div style={{ fontSize: 46, fontWeight: 700, lineHeight: 1.2, color: color.cyan }}>{name}</div>
-        <div style={{ fontSize: 32, fontWeight: 500, lineHeight: 1.4, color: color.dim }}>{t.scale}</div>
+      <Block name="name" top={426} height={110}>
+        <div style={{ fontSize: 52, fontWeight: 750, lineHeight: 1.15, color: color.cyan }}>{name}</div>
+        <div style={{ fontSize: 34, fontWeight: 500, lineHeight: 1.4, color: color.dim, opacity: 1 - gone }}>{t.scale}</div>
       </Block>
 
-      <Helix
-        x={180}
-        top={530}
-        height={770}
-        radius={88}
-        turn={520}
-        opacity={0.3 + 0.7 * intro}
-        rungs={traits.map((_, i) => {
-          const at = time.firstRow + i * time.step;
-          return {
-            y: FIRST_Y + i * ROW + 25,
-            lit: interpolate(frame, [at, at + 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-          };
-        })}
-      />
-      {traits.map((trait, i) => (
-        <Row key={trait.key} index={i} label={t.features[trait.key] ?? trait.key} value={trait.value} />
-      ))}
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - gone, translate: `0 ${-90 * gone}px` }}>
+        {traits.map((trait, i) => (
+          <TraitRow key={trait.key} y={FIRST_Y + i * ROW} at={time.firstRow + i * time.step} step={time.step} label={t.features[trait.key] ?? trait.key} value={trait.value} />
+        ))}
+      </div>
+      {gone > 0 && (
+        <AppLayer top={500} line>
+          <AppMatch screen={screen} file={screenFile(screen.file, lang)} at={time.styleAt} rowAt={time.rowAt} />
+        </AppLayer>
+      )}
 
-      <Block name="style and takeaway" top={1330} height={206} style={{ opacity: styled }}>
-        <div style={{ fontSize: 62, fontWeight: 900, lineHeight: 1.25, color: styleColor[style], letterSpacing: "-0.01em" }}>
-          {t.styles[style]}
-        </div>
-        <div style={{ fontSize: 44, fontWeight: 500, lineHeight: 1.35, textWrap: "balance" }}>{takeaway}</div>
+      <Block name="takeaway" top={1408} height={132} style={{ opacity: summed, translate: `0 ${(1 - summed) * 40}px` }}>
+        <div style={{ fontSize: 50, fontWeight: 650, lineHeight: 1.28, textAlign: "center", textWrap: "balance" }}>{takeaway}</div>
       </Block>
 
       {traits.map((trait, i) => (
         <Sound key={trait.key} name="tick" at={time.firstRow + i * time.step} />
       ))}
-      <Sound name="reveal" at={time.styleAt} volume={0.7} />
+      <Sound name="reveal" at={time.rowAt} volume={0.7} />
     </Stage>
   );
 };

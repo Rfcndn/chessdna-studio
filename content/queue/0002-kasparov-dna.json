@@ -6,7 +6,7 @@
   "traits": ["queen_usage", "opening_flexibility", "sharpness", "knight_outposts", "prophylaxis"],
   "text": {
     "en": {
-      "hook": "Why was Kasparov so hard to face?",
+      "hook": "Why was *Kasparov* so hard to face?",
       "takeaway": "A busy queen, sharp middlegames and few quiet moves."
     }
   },

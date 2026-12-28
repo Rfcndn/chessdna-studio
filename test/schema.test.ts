@@ -29,12 +29,8 @@ const makeGmDna = () => ({
 const makeStyleMatch = () => ({
   id: "0003-style-match",
   template: "style-match",
-  style: "aggressive",
-  gms: [
-    { gm: "Kasparov", displayName: "Garry Kasparov" },
-    { gm: "Bronstein", displayName: "David Bronstein" },
-    { gm: "Hikaru Nakamura", displayName: "Hikaru Nakamura" },
-  ],
+  pieces: ["N", "R", "Q"],
+  gm: "Kasparov",
   text: { en: { hook: "Short hook", clues: ["Clue one", "Clue two", "Clue three"] } },
   post: { en: makePost() },
 });
@@ -94,9 +90,17 @@ describe("contentSchema", () => {
     smBadClue.text.en.clues = ["e".repeat(47), "f", "g"];
     assert.equal(contentSchema.safeParse(smBadClue).success, false);
 
-    const smBadGmsCount = makeStyleMatch();
-    smBadGmsCount.gms = smBadGmsCount.gms.slice(0, 2);
-    assert.equal(contentSchema.safeParse(smBadGmsCount).success, false);
+    const smBadPieces = makeStyleMatch();
+    smBadPieces.pieces = ["N", "R"];
+    assert.equal(contentSchema.safeParse(smBadPieces).success, false);
+  });
+
+  it("lets asterisks colour words of the hook without counting them", () => {
+    const marked = makeBestMove();
+    marked.text.en.hook = `*${"c".repeat(52)}*`;
+    assert.equal(contentSchema.safeParse(marked).success, true);
+    marked.text.en.hook = "looks like a *blunder";
+    assert.equal(contentSchema.safeParse(marked).success, false);
   });
 
   it("rejects extra fields at every strict object level", () => {
@@ -113,12 +117,6 @@ describe("contentSchema", () => {
     const badTextField = makeBestMove();
     (badTextField.text.en as Record<string, unknown>).extra = "nope";
     assert.equal(contentSchema.safeParse(badTextField).success, false);
-
-    const badGmEntry = makeStyleMatch();
-    const firstGm = badGmEntry.gms[0];
-    if (!firstGm) throw new Error("expected first gm");
-    (firstGm as Record<string, unknown>).extra = "nope";
-    assert.equal(contentSchema.safeParse(badGmEntry).success, false);
   });
 
   it("validates id format", () => {

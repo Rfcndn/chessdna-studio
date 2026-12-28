@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { problems } from "../src/lib/rules.ts";
+import { findGm, gms } from "../src/lib/resolve.ts";
+import { MIN_DIFFERENCE, problems } from "../src/lib/rules.ts";
+import { samples } from "../src/lib/samples.ts";
 import type { Content } from "../src/lib/schema.ts";
+import type { Gm } from "../src/lib/types.ts";
 
 type Of<T extends Content["template"]> = Extract<Content, { template: T }>;
 
@@ -32,12 +35,8 @@ const validGmDna = (id = "0002-gm-dna"): Of<"gm-dna"> => ({
 const validStyleMatch = (id = "0003-style-match"): Of<"style-match"> => ({
   id,
   template: "style-match",
-  style: "aggressive",
-  gms: [
-    { gm: "Kasparov", displayName: "Garry Kasparov" },
-    { gm: "Bronstein", displayName: "David Bronstein" },
-    { gm: "Hikaru Nakamura", displayName: "Hikaru Nakamura" },
-  ],
+  pieces: ["N", "R", "Q"],
+  gm: "Kasparov",
   text: {
     en: {
       hook: "Guess the attacking style",
@@ -76,19 +75,17 @@ describe("problems", () => {
     assert.match(found[0] ?? "", /0001-carlsen: queen_usage is not consistent for Magnus Carlsen \(spread 49\)/);
   });
 
-  it("flags wrong style in style-match", () => {
-    const base = validStyleMatch("0001-style");
-    const post: Content = {
-      ...base,
-      gms: [
-        { gm: "Kasparov", displayName: "Garry Kasparov" },
-        { gm: "Bronstein", displayName: "David Bronstein" },
-        { gm: "Karpov", displayName: "Anatoly Karpov" },
-      ],
-    };
-    const found = problems([post], ["en"]);
-    assert.equal(found.length, 1);
-    assert.match(found[0] ?? "", /0001-style: Karpov is defensive, not aggressive/);
+  it("flags an app screen that was already shown", () => {
+    const found = problems([validStyleMatch("0001-a"), validStyleMatch("0002-b")], ["en"]);
+    assert.deepEqual(found, ["0002-b: the app screen of Kasparov was already shown in 0001-a"]);
+  });
+
+  it("flags a grandmaster without an app screen or with another style on it", () => {
+    const unknown = problems([{ ...validStyleMatch("0001-a"), gm: "Nobody" }], ["en"]);
+    assert.equal(unknown.length, 1);
+    assert.match(unknown[0] ?? "", /0001-a: "Nobody" is not in data\/gms.json/);
+    const universal = problems([{ ...validStyleMatch("0001-a"), gm: "Magnus Carlsen" }], ["en"]);
+    assert.deepEqual(universal, ["0001-a: the app screen of Magnus Carlsen shows defensive, not universal"]);
   });
 
   it("flags mismatched displayName", () => {
@@ -96,19 +93,6 @@ describe("problems", () => {
     const dnaFound = problems([dnaPost], ["en"]);
     assert.equal(dnaFound.length, 1);
     assert.match(dnaFound[0] ?? "", /0001-dna: "Garry Kasparov" does not match "Adams"/);
-
-    const styleBase = validStyleMatch("0002-style");
-    const stylePost: Content = {
-      ...styleBase,
-      gms: [
-        { gm: "Kasparov", displayName: "Anatoly Karpov" },
-        { gm: "Bronstein", displayName: "David Bronstein" },
-        { gm: "Hikaru Nakamura", displayName: "Hikaru Nakamura" },
-      ],
-    };
-    const styleFound = problems([stylePost], ["en"]);
-    assert.equal(styleFound.length, 1);
-    assert.match(styleFound[0] ?? "", /0002-style: "Anatoly Karpov" does not match "Kasparov"/);
   });
 
   it("flags missing language text", () => {
@@ -141,5 +125,61 @@ describe("problems", () => {
     assert.deepEqual(problems([nonMatePuzzle], ["en"]), [
       "0002-not-mate: says mate in 2, the puzzle is not",
     ]);
+  });
+});
+
+describe("problems of versus posts", () => {
+  const { versus } = samples;
+
+  it("accepts a fair comparison", () => assert.deepEqual(problems([versus], ["en"]), []));
+
+  it("flags the same pair in the other order", () => {
+    const again: Content = { ...versus, id: "0002-b", gms: [...versus.gms].reverse() };
+    assert.deepEqual(problems([versus, again], ["en"]), [`0002-b: Karpov and Kasparov were already compared in ${versus.id}`]);
+  });
+
+  it("flags one grandmaster on both sides", () => {
+    const found = problems([{ ...versus, gms: [versus.gms[0]!, versus.gms[0]!] }], ["en"]);
+    assert.deepEqual(found, [`${versus.id}: both sides are the same grandmaster`]);
+  });
+
+  it("flags a trait that is inconsistent for only one of them", () => {
+    const found = problems([{ ...versus, traits: [...versus.traits.slice(0, 4), "complexity"] }], ["en"]);
+    assert.equal(found.length, 1);
+    assert.match(found[0]!, /complexity is not consistent for Kasparov/);
+  });
+
+  it("flags a wrong name", () => {
+    const found = problems([{ ...versus, gms: [versus.gms[0]!, { gm: "Karpov", displayName: "Bobby Fischer" }] }], ["en"]);
+    assert.deepEqual(found, [`${versus.id}: "Bobby Fischer" does not match "Karpov"`]);
+  });
+});
+
+describe("problems of guess-gm posts", () => {
+  const { guessGm } = samples;
+
+  it("accepts a question with one right answer", () => assert.deepEqual(problems([guessGm], ["en"]), []));
+
+  it("flags an answer that is not among the options", () => {
+    const options = guessGm.options.map((o) => (o.gm === guessGm.gm ? { gm: "Karpov", displayName: "Anatoly Karpov" } : o));
+    assert.ok(problems([{ ...guessGm, options }], ["en"]).includes(`${guessGm.id}: the answer Capablanca is not among the options`));
+  });
+
+  it("flags an option that is listed twice", () => {
+    const options = [guessGm.options[0]!, guessGm.options[1]!, guessGm.options[0]!];
+    assert.deepEqual(problems([{ ...guessGm, options }], ["en"]), [`${guessGm.id}: an option is listed twice`]);
+  });
+
+  it("flags an answer that was already asked", () => {
+    assert.deepEqual(problems([guessGm, { ...guessGm, id: "0002-b" }], ["en"]), [`0002-b: Capablanca was already the answer in ${guessGm.id}`]);
+  });
+
+  it("flags a wrong option the traits do not rule out", () => {
+    const answer = findGm(guessGm.gm).traits;
+    const apart = (gm: Gm) => Math.max(...guessGm.traits.map((key) => Math.abs(gm.traits[key]! - answer[key]!)));
+    const twin = gms.filter((gm) => gm.name !== guessGm.gm).sort((a, b) => apart(a) - apart(b))[0]!;
+    assert.ok(apart(twin) < MIN_DIFFERENCE);
+    const options = [{ gm: twin.name, displayName: twin.name }, guessGm.options[1]!, guessGm.options[2]!];
+    assert.deepEqual(problems([{ ...guessGm, options }], ["en"]), [`${guessGm.id}: ${twin.name} plays too much like Capablanca in these traits`]);
   });
 });

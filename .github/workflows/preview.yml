@@ -30,6 +30,9 @@ jobs:
           ids="$ASKED"
           if [ -z "$ids" ] && [ -n "$BASE" ]; then
             ids=$(git diff --name-only --diff-filter=d "$BASE"...HEAD -- content/queue | xargs -r -n1 basename -s .json)
+            # A template or config change can alter every video.
+            git diff --quiet "$BASE"...HEAD -- src config.json public data || ids="$ids $(ls content/queue | tail -3 | sed "s/\.json$//")"
+            ids=$(printf "%s\n" $ids | sort -u)
           fi
           [ -z "$ids" ] && ids=$(ls content/queue | tail -3 | sed 's/\.json$//')
           echo "ids=$(printf '%s\n' $ids | jq -Rnc '[inputs | select(length > 0)]')" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,21 @@
+{
+  "id": "0006-guess-the-champion",
+  "template": "guess-gm",
+  "gm": "Capablanca",
+  "options": [
+    { "gm": "Alekhine", "displayName": "Alexander Alekhine" },
+    { "gm": "Capablanca", "displayName": "José Raúl Capablanca" },
+    { "gm": "Kasparov", "displayName": "Garry Kasparov" }
+  ],
+  "traits": ["rook_style", "endgame_transition", "prophylaxis", "sharpness"],
+  "text": {
+    "en": { "hook": "Which *world champion* is this?" }
+  },
+  "post": {
+    "en": {
+      "title": "Guess the world champion from four numbers",
+      "description": "Four numbers, three champions. Write your guess before the timer runs out!",
+      "tags": ["chess", "chessquiz", "worldchampion", "chessdna"]
+    }
+  }
+}

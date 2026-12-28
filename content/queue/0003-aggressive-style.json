@@ -1,15 +1,11 @@
 {
   "id": "0003-aggressive-style",
   "template": "style-match",
-  "style": "aggressive",
-  "gms": [
-    { "gm": "Kasparov", "displayName": "Garry Kasparov" },
-    { "gm": "Alexei Shirov", "displayName": "Alexei Shirov" },
-    { "gm": "Hikaru Nakamura", "displayName": "Hikaru Nakamura" }
-  ],
+  "pieces": ["N", "R", "Q"],
+  "gm": "Kasparov",
   "text": {
     "en": {
-      "hook": "3 signs you play like Kasparov",
+      "hook": "3 signs you play like *Kasparov*",
       "clues": ["You would rather attack than trade", "You play for the initiative", "Your queen heads for their king"]
     }
   },
