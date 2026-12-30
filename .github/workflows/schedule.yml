@@ -3,8 +3,11 @@
 name: Schedule
 on:
   schedule:
-    # Monday, Wednesday, Friday 16:17 UTC (19:17 in Türkiye).
-    - cron: "17 16 * * 1,3,5"
+    # Monday, Wednesday, Friday 19:23 in Türkiye (16:23 UTC). GitHub sometimes drops
+    # a scheduled run, so two later ones step in if nothing was posted that day.
+    - cron: "23 16 * * 1,3,5"
+    - cron: "23 18 * * 1,3,5"
+    - cron: "23 20 * * 1,3,5"
 permissions:
   contents: write
   pages: write

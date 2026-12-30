@@ -17,6 +17,12 @@ const FILE = "content/published.json";
 export const loadState = (file = FILE): State => JSON.parse(readFileSync(file, "utf8"));
 export const saveState = (state: State, file = FILE) => writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
 
+/** Whether a post went out in the last hours: the backup runs of the schedule then do nothing. */
+export const postedWithin = (state: State, hours: number, now = Date.now()): boolean =>
+  Object.values(state)
+    .flatMap((entries) => Object.values(entries))
+    .some((entry) => entry.status === "done" && now - Date.parse(entry.at) < hours * 3_600_000);
+
 export type Pick = { key: string; id: string; lang: string; platforms: Platform[] };
 
 /**

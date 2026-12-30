@@ -10,7 +10,7 @@ import { langs, loadQueue } from "./content.ts";
 import { Refused } from "./platforms/http.ts";
 import * as instagram from "./platforms/instagram.ts";
 import * as youtube from "./platforms/youtube.ts";
-import { loadState, pickNext, PLATFORMS, saveState, type Entry, type Platform } from "./state.ts";
+import { loadState, pickNext, PLATFORMS, postedWithin, saveState, type Entry, type Platform } from "./state.ts";
 
 const enabled = (process.env.PUBLISH_PLATFORMS ?? "")
   .split(",")
@@ -44,7 +44,11 @@ const now = () => new Date().toISOString();
 
 const pick = () => {
   // With no platform enabled a dry run still shows what would come next.
-  const next = pickNext(loadQueue(), langs, loadState(), enabled.length ? enabled : PLATFORMS);
+  const state = loadState();
+  const open = pickNext(loadQueue(), langs, state, enabled.length ? enabled : PLATFORMS);
+  const alreadyPosted = process.env.GITHUB_EVENT_NAME === "schedule" && postedWithin(state, 12);
+  if (alreadyPosted) console.log("Today's post is already out.");
+  const next = alreadyPosted ? null : open;
   const out = (name: string, value: string) => {
     console.log(`${name}=${value}`);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);

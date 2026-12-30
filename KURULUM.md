@@ -56,7 +56,8 @@ Google'ın denetim formunu doldurmak gerekir.
 ```
 gh workflow enable schedule.yml
 ```
-Pazartesi, çarşamba ve cuma 19:17'de sıradaki onaylı video yayınlanır.
+Pazartesi, çarşamba ve cuma 19:23'te sıradaki onaylı video hazırlanır ve yayınlanır.
+GitHub o saati atlarsa 21:23 ve 23:23'te yeniden dener; o gün video çıktıysa bir şey yapmaz.
 Haftalık içerik için claude.ai/code üzerinde bu depoya haftalık bir görev aç ve
 `prompts/weekly.md` dosyasını izlemesini söyle.
 
