@@ -1,21 +1,25 @@
 import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { Band } from "../components/Band.tsx";
 import { Block } from "../components/Block.tsx";
+import { DISPLAY } from "../components/fonts.ts";
+import { clamp, useRise } from "../components/motion.ts";
 import { Sound } from "../components/Sound.tsx";
-import { Hook, Stage, useRise } from "../components/Stage.tsx";
+import { Stage } from "../components/Stage.tsx";
 import { mateIn, placed, puzzlePlies } from "../lib/chess.ts";
 import { appScreen, screenFile } from "../lib/screens.ts";
 import type { BestMoveProps } from "../lib/resolve.ts";
 import { bestMoveTiming } from "../lib/timing.ts";
 import { strings } from "../strings.ts";
-import { color } from "../theme.ts";
+import { BAND_TOP, BOARD_TOP, color, HEIGHT, SQUARE, WIDTH } from "../theme.ts";
 import { Board3D, BoardLights, MOVE_FRAMES, squareAt, type Side } from "../three/Board3D.tsx";
 import { mixViews, Studio3D, type View } from "../three/Studio3D.tsx";
 
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const sweep = Easing.bezier(0.6, 0, 0.12, 1);
 
+const SCENE_TOP = BOARD_TOP - 40;
+
 /** High enough to read the position, low enough to see the pieces stand. */
-const THINK: View = { target: [0, 0, 0.78], elevation: 63, azimuth: 0, distance: 25.8, fov: 37 };
+const THINK: View = { target: [0, 0, 0.78], elevation: 63, azimuth: 0, distance: 26.4, fov: 37 };
 
 /** The direction from which the fewest pieces stand in front of `square`. */
 const clearestAngle = (fen: string, square: string, bottom: Side): number => {
@@ -55,7 +59,7 @@ export const BestMove: React.FC<BestMoveProps> = ({ lang, hook, puzzle, takeaway
     target: [hx, 0.75, hz],
     elevation: 13 + frame * 0.04,
     azimuth: free + (free > 0 ? -1 : 1) * frame * 0.14,
-    distance: 7.2,
+    distance: 6.6,
     fov: 37,
   };
   const finale: View = { target: [ex * 0.64, 0, ez * 0.64 + 0.9], elevation: 40, azimuth: ex > 0 ? -18 : 18, distance: 14.5, fov: 37 };
@@ -64,89 +68,84 @@ export const BestMove: React.FC<BestMoveProps> = ({ lang, hook, puzzle, takeaway
   const close = interpolate(frame, [settled - 10, settled + 34], [0, 1], { ...clamp, easing: sweep });
   const view = mixViews(mixViews(hero, THINK, down), finale, close);
 
-  const asked = useRise(time.thinkFrom - 10);
-  const explained = useRise(settled + 12);
+  const asked = useRise(time.thinkFrom - 10, 18);
   const left = interpolate(frame, [time.thinkFrom, time.solutionAt], [1, 0], clamp);
   const solving = frame >= time.solutionAt;
-  // Three moves are large; the five of a mate in 3 still have to fit.
-  const movesSize = Math.min(76, 1250 / plies.slice(1).reduce((sum, ply) => sum + ply.san.length, 0));
-  const tense = left < 0.4 ? 0.75 + 0.35 * Math.abs(Math.sin(frame * 0.2)) : 1;
+  const moves = plies.slice(1);
+  const cell = WIDTH / Math.max(3, moves.length);
 
   return (
-    <Stage endAt={time.endAt} music="riddle" endCard={{ ...endCard, line: t.reviewLine, review: screenFile(appScreen("review").file, lang) }} accent={color.pink} flood={mate ? close : 0}>
-      {/* The board fades out where the text stands. */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          maskImage: `linear-gradient(180deg, transparent 250px, #000 420px, #000 ${1300 - 170 * close}px, rgb(0 0 0 / ${0.12 * (1 - close)}) ${1450 - 90 * close}px, transparent 1880px)`,
-        }}
-      >
-        <Studio3D view={view} fog={[14 + 10 * down, 24 + 40 * down]}>
-          <BoardLights />
-          <Board3D
-            plies={plies}
-            starts={time.plies}
-            solutionFrom={1}
-            bottom={solver}
-            left={solving ? 1 : left}
-            rimPower={(solving ? 1.1 : tense) * Math.max(0.25, down)}
-            spotlightAt={settled - 2}
-            focus={[last.to, ...(king ? [king] : [])]}
-            mated={king}
-          />
-        </Studio3D>
+    <Stage hook={hook} endAt={time.endAt} music="riddle" endCard={{ ...endCard, line: t.reviewLine, review: screenFile(appScreen("review").file, lang) }}>
+      {/* The cover shows the board down to the edge; later it ends above the strip with the texts. Kings on the last rank reach into the header. */}
+      <div style={{ position: "absolute", top: SCENE_TOP, left: 0, right: 0, height: (down < 1 ? HEIGHT : BAND_TOP) - SCENE_TOP, overflow: "hidden" }}>
+        <div style={{ position: "absolute", top: -SCENE_TOP, left: 0 }}>
+          <Studio3D view={view} fog={[16 + 20 * down, 30 + 60 * down]}>
+            <BoardLights />
+            <Board3D
+              plies={plies}
+              starts={time.plies}
+              bottom={solver}
+              left={solving ? 1 : left}
+              running={frame >= time.thinkFrom && !solving}
+              spotlightAt={settled - 2}
+              focus={[last.to, ...(king ? [king] : [])]}
+              mated={king}
+            />
+          </Studio3D>
+        </div>
       </div>
-      <Hook>{hook}</Hook>
 
-      {!solving && (
-        <Block name="question" top={1392} height={148} style={{ opacity: asked, textAlign: "center" }}>
-          <div style={{ fontSize: 66, fontWeight: 800, lineHeight: 1.2, letterSpacing: "-0.015em" }}>
-            {mate ? t.mateIn(mate) : t.findBest}
+      {!solving && asked > 0 && (
+        <div style={{ position: "absolute", top: BAND_TOP, left: 0, width: WIDTH, height: SQUARE, background: color.cream, color: color.ink, translate: `${(asked - 1) * WIDTH}px 0` }}>
+          {/* The square shows whose move it is. */}
+          <div style={{ position: "absolute", left: 0, width: SQUARE, height: SQUARE, background: color.greenLight }}>
+            <div style={{ position: "absolute", inset: 34, borderRadius: "50%", background: solver === "w" ? color.white : "#151a17" }} />
           </div>
-          <div style={{ fontSize: 42, fontWeight: 500, lineHeight: 1.4, color: color.dim }}>
-            {solver === "w" ? t.whiteToMove : t.blackToMove} · {t.rated(puzzle.rating)}
-          </div>
-        </Block>
+          <Block name="question" top={0} height={SQUARE} left={SQUARE + 30} width={WIDTH - SQUARE - 60} style={{ alignContent: "center" }}>
+            <div style={{ fontFamily: DISPLAY, fontSize: 72, fontWeight: 900, lineHeight: 1 }}>{mate ? t.mateIn(mate) : t.findBest}</div>
+            <div style={{ fontSize: 38, fontWeight: 500, lineHeight: 1.2, color: color.inkSoft }}>
+              {solver === "w" ? t.whiteToMove : t.blackToMove} · {t.rated(puzzle.rating)}
+            </div>
+          </Block>
+        </div>
       )}
 
+      {/* The moves in a strip, the last one in yellow, as on the app's review screen. */}
       {solving && (
-        <Block
-          name="moves"
-          top={1392}
-          height={100}
-          style={{ display: "flex", justifyContent: "center", gap: 30, whiteSpace: "nowrap", opacity: 1 - explained }}
-        >
-          {plies.slice(1).map((ply, i) => {
-            const shown = interpolate(frame, [time.plies[i + 1]!, time.plies[i + 1]! + 8], [0, 1], clamp);
+        <>
+          <div style={{ position: "absolute", top: BAND_TOP, left: 0, width: WIDTH, height: SQUARE, background: color.cream }} />
+          {moves.map((ply, i) => {
+            const at = time.plies[i + 1]!;
+            if (frame < at) return null;
+            const current = i === moves.length - 1 || frame < time.plies[i + 2]!;
             return (
-              <span
+              <Block
                 key={i}
+                name={`move ${ply.san}`}
+                top={BAND_TOP}
+                height={SQUARE}
+                left={i * cell}
+                width={cell}
                 style={{
-                  fontSize: movesSize,
-                  lineHeight: "100px",
-                  fontWeight: i % 2 ? 500 : 850,
-                  color: i % 2 ? color.dim : color.cyan,
-                  textShadow: i % 2 ? undefined : `0 0 36px ${color.cyan}73`,
-                  opacity: shown,
-                  scale: String(0.7 + 0.3 * shown),
+                  textAlign: "center",
+                  lineHeight: `${SQUARE}px`,
+                  fontFamily: DISPLAY,
+                  fontSize: Math.min(84, (cell * 1.95) / Math.max(5, ply.san.length)),
+                  fontWeight: i % 2 ? 600 : 900,
+                  whiteSpace: "nowrap",
+                  color: i % 2 ? color.inkSoft : color.ink,
+                  background: current ? color.yellow : i % 2 ? color.white : color.cream,
                 }}
               >
                 {ply.san}
-              </span>
+              </Block>
             );
           })}
-        </Block>
+        </>
       )}
-
-      <Block
-        name="takeaway"
-        top={1380}
-        height={150}
-        style={{ textAlign: "center", fontSize: 56, lineHeight: 1.25, fontWeight: 700, opacity: explained, textWrap: "balance" }}
-      >
+      <Band name="takeaway" at={settled + 14}>
         {takeaway}
-      </Block>
+      </Band>
 
       {time.plies.map((at) => (
         <Sound key={at} name="move" at={at + MOVE_FRAMES - 3} />

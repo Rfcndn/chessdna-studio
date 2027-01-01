@@ -13,8 +13,7 @@ describe("app screens", () => {
       const screen = styleScreen(gm.name);
       assert.equal(screen.matches[0]?.name, gm.name);
       assert.equal(screen.matches[0]?.style, gm.style, gm.name);
-      assert.equal(screen.rows.length, 3, gm.name);
-      assert.ok([screen.card, ...screen.rows].every(inside), gm.name);
+      assert.ok([screen.title, screen.board, screen.compare.head].every(inside), gm.name);
     }
   });
 
@@ -25,14 +24,13 @@ describe("app screens", () => {
 
   it("has the picture in every language that is published", () => {
     for (const lang of langs) {
-      const files = [...Object.values(screens.screens), ...Object.values(screens.styles)].map((s) => s.file);
+      const files = [...Object.values(screens.screens), ...Object.values(screens.styles)].flatMap((s) => ("compare" in s ? [s.file, s.compare.file] : [s.file]));
       assert.deepEqual(files.filter((file) => !existsSync(`public/${screenFile(file, lang)}`)), []);
     }
   });
 
-  it("knows where the cards of every screen are", () => {
+  it("knows where the parts of every screen are", () => {
     for (const [name, { parts }] of Object.entries(screens.screens)) {
-      assert.ok(Object.keys(parts).length > 0, name);
       assert.ok(Object.values(parts).every(inside), name);
     }
   });
@@ -44,9 +42,9 @@ describe("arrange", () => {
 
   it("puts narrow cards side by side and others below each other, inside the area", () => {
     for (const [boxes, along] of [
-      [cards("home", "lichess", "chesscom"), "x"],
+      [[[0, 0, 158, 150], [180, 0, 158, 150]] as Box[], "x"],
       [cards("games", "game1", "game2", "game3"), "y"],
-      [cards("friends", "radar"), "y"],
+      [cards("friends", "board"), "y"],
     ] as const) {
       const placed = arrange(boxes, area).map(({ x, y, scale }, i) => ({ x, y, w: boxes[i]![2] * scale, h: boxes[i]![3] * scale }));
       for (const { x, y, w, h } of placed) {

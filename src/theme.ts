@@ -1,33 +1,34 @@
-import type { StyleKey } from "./lib/types.ts";
-
-/** The app's palette (lib/theme/app_colors.dart). */
+/** The app's palette (lib/theme/app_colors.dart): a tournament hall. */
 export const color = {
-  bg: "#0E1214",
-  surface: "#161B1F",
-  raised: "#1F272C",
-  line: "#2A3339",
-  text: "#F2F5F7",
-  dim: "#9AA6AE",
-  cyan: "#00E5FF",
-  pink: "#FF4D8D",
-  boardLight: "#E9EDF0",
-  boardDark: "#7D8C99",
-  lastMove: "#F2C14E",
+  green: "#17402F",
+  /** Dark and light squares. */
+  greenLight: "#3F7A56",
+  cream: "#EEF1E1",
+  /** A light square that stays in the background. */
+  creamDark: "#DDE5CD",
+  white: "#FFFFFF",
+  ink: "#10261C",
+  inkSoft: "#465A4E",
+  /** Only for what matters right now: the last move, the newest number, the answer. */
+  yellow: "#FFD23F",
+  /** Only for a loss, a mistake or a mated king. */
+  red: "#B93420",
 } as const;
-
-export const styleColor: Record<StyleKey, string> = {
-  aggressive: "#FF6E40",
-  positional: "#40C4FF",
-  defensive: "#64FFDA",
-  universal: "#E040FB",
-  endgame: "#FFD740",
-};
 
 export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
-/** Reels, Shorts and TikTok draw their own buttons outside this area. */
-export const safe = { top: 210, bottom: 1540, side: 72 } as const;
+/** Side of a board square: eight of them fill the width. */
+export const SQUARE = WIDTH / 8;
+
+/**
+ * Every video has the same three parts: a green header with the hook, a board
+ * of eight by eight squares, and a green foot where the platforms draw their
+ * own texts. The last row of the board is the place of the closing line.
+ */
+export const BOARD_TOP = 475;
+export const BAND_TOP = BOARD_TOP + 7 * SQUARE;
+export const BOARD_BOTTOM = BOARD_TOP + 8 * SQUARE;
 
 export const END_CARD_FRAMES = 84;

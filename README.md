@@ -8,8 +8,8 @@ by one.
 | Template | What it shows |
 |---|---|
 | `best-move` | A puzzle, time to think, the solution, the app's review screen |
-| `gm-dna` | Five measured traits of a grandmaster, then that match in the app |
-| `style-match` | Three signs of a playstyle, then its card and grandmasters in the app |
+| `gm-dna` | Five measured traits of a grandmaster, then the app's page with that match |
+| `style-match` | Three signs of a playstyle, then that style and its grandmaster in the app |
 | `versus` | Two grandmasters trait by trait, then the app's comparison with a friend |
 | `guess-gm` | Four numbers, three names, a countdown, the answer |
 
@@ -26,6 +26,13 @@ npm run render -- --sheet <post id>  # out/<id>.<lang>.mp4
 ```
 
 Setup of the accounts and the switch that starts publishing: [KURULUM.md](KURULUM.md) (Turkish).
+
+## Look
+
+The videos share the app's look, a tournament hall: everything sits on a board of
+eight by eight squares between a green header and a green foot (`src/theme.ts`).
+Yellow marks only what matters at that moment, red only a mated king, and scenes
+change in a wave of squares. White is the viewer and Black the grandmaster, as in the app.
 
 ## Screens of the app
 
@@ -48,7 +55,7 @@ The player on them is an example; the matching is the app's own.
 - Puzzles: [Lichess open database](https://database.lichess.org/) (CC0).
 - Grandmaster numbers: the profiles bundled with ChessDNA.
 - App screens: ChessDNA (GPL v3) with public Lichess games of the bots maia1 and maia9, names replaced.
-- 3D pieces, board, phone and helix: built in code (`src/three/`), no models.
-- Font: Archivo (SIL OFL 1.1). Sounds and music: made in code by
+- 3D pieces, board and phone: built in code (`src/three/`), no models.
+- Fonts: Sofia Sans and Sofia Sans Condensed (SIL OFL 1.1, `public/fonts/OFL.txt`). Sounds and music: made in code by
   `scripts/make-sfx.ts` and `scripts/make-music.ts`.
 - [Remotion](https://www.remotion.dev/docs/license) has its own licence, free for individuals and teams of up to three.

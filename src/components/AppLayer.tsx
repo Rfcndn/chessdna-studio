@@ -1,24 +1,22 @@
 import type { ReactNode } from "react";
-import { FLAT, HelixLights } from "../three/Helix3D.tsx";
-import { Studio3D } from "../three/Studio3D.tsx";
+import { useCurrentFrame } from "remotion";
+import { BAND_TOP, BOARD_TOP, color, HEIGHT, SQUARE } from "../theme.ts";
+import { FLAT, Studio3D, StudioLights } from "../three/Studio3D.tsx";
+import { Wave } from "./Squares.tsx";
 
-/** The phone's own 3D layer. It fades out below the hook and, with `line`, where a line of text stands. */
-export const AppLayer: React.FC<{ top: number; line?: boolean; children: ReactNode }> = ({ top, line, children }) => {
-  const below = line
-    ? "#000 1345px, rgb(0 0 0 / 0.05) 1415px, rgb(0 0 0 / 0.05) 1560px"
-    : "#000 1560px, rgb(0 0 0 / 0.25) 1760px";
+/** The phone's scene: pale squares take over the board, then the phone stands on them. Ends above the closing line, or at the bottom of the frame. */
+export const AppLayer: React.FC<{ at: number; line?: boolean; children: ReactNode }> = ({ at, line, children }) => {
+  if (useCurrentFrame() <= at) return null;
+  const bottom = line ? BAND_TOP : HEIGHT;
   return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        maskImage: `linear-gradient(180deg, transparent ${top}px, #000 ${top + 26}px, ${below}, transparent 1900px)`,
-      }}
-    >
-      <Studio3D view={FLAT} reflections={0.9}>
-        <HelixLights />
-        {children}
-      </Studio3D>
+    <div style={{ position: "absolute", left: 0, right: 0, top: BOARD_TOP, height: bottom - BOARD_TOP, overflow: "hidden" }}>
+      <div style={{ position: "absolute", top: -BOARD_TOP, left: 0, right: 0, height: HEIGHT }}>
+        <Wave at={at} top={BOARD_TOP} rows={Math.ceil((bottom - BOARD_TOP) / SQUARE)} light={color.cream} dark={color.creamDark} />
+        <Studio3D view={FLAT}>
+          <StudioLights />
+          {children}
+        </Studio3D>
+      </div>
     </div>
   );
 };

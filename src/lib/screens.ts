@@ -9,8 +9,11 @@ export type StyleScreen = {
   file: string;
   style: StyleKey;
   matches: { name: string; style: StyleKey; percent: number }[];
-  card: Box;
-  rows: Box[];
+  /** The band with the name of the style, and the board below it. */
+  title: Box;
+  board: Box;
+  /** The page next to that grandmaster; its head shows both names and the similarity. */
+  compare: { file: string; head: Box };
 };
 
 /** Any other screen, with the places of its cards. */

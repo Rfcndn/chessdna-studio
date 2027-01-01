@@ -23,6 +23,8 @@ one JSON per post, published in file name order. Schema: `src/lib/schema.ts`.
 - Put asterisks around the one or two words of a hook that carry it: `looks like a *blunder*`.
 - The text under a `best-move` or `guess-gm` post (title, description, hashtags) never gives
   the answer away and asks viewers to write theirs. Instagram shows the title as the first line.
+- Look: `src/theme.ts` and the "Look" part of README.md. No neon, glow or gradients, no rounded
+  corners; yellow only for what matters at that moment.
 - Text that does not fit stops the render. Shorten the text, not the font.
 
 Before a pull request: `npm run check && npm test`.
