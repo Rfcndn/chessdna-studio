@@ -6,5 +6,8 @@ export const BODY = "Sofia Sans Studio";
 /** Titles, numbers and names: narrow and heavy, as on a tournament board. */
 export const DISPLAY = "Sofia Sans Condensed Studio";
 
-void loadFont({ family: BODY, url: staticFile("fonts/SofiaSans.ttf"), weight: "1 1000" });
-void loadFont({ family: DISPLAY, url: staticFile("fonts/SofiaSansCondensed.ttf"), weight: "1 1000" });
+/** Done once both are in use. Before that, text has the widths of another font. */
+export const fontsLoaded = Promise.all([
+  loadFont({ family: BODY, url: staticFile("fonts/SofiaSans.ttf"), weight: "1 1000" }),
+  loadFont({ family: DISPLAY, url: staticFile("fonts/SofiaSansCondensed.ttf"), weight: "1 1000" }),
+]);

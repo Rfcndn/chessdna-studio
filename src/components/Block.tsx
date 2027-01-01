@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { cancelRender, continueRender, delayRender } from "remotion";
+import { fontsLoaded } from "./fonts.ts";
 
 type Props = {
   /** Shown in the error when the content does not fit. */
@@ -22,7 +23,7 @@ export const Block: React.FC<Props> = ({ name, top, height, left = 72, width = 9
   useLayoutEffect(() => {
     const handle = delayRender(`Measuring ${name}`);
     let stale = false;
-    void document.fonts.ready.then(() => {
+    void fontsLoaded.then(() => {
       const el = ref.current;
       if (!stale && el && (el.scrollHeight > height + 2 || el.scrollWidth > width + 2)) {
         cancelRender(new Error(`"${name}" does not fit: needs ${el.scrollWidth}x${el.scrollHeight}, has ${width}x${height}`));
