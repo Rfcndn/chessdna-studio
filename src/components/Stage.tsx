@@ -46,6 +46,8 @@ type EndCardProps = {
 };
 
 const EndCard: React.FC<EndCardProps> = ({ line, action, review }) => {
+  // The logo waits until the squares have reached its place.
+  const placed = useRise(8, 14);
   const named = useRise(15, 14);
   const said = useRise(18, 16);
   const pushed = useRise(26, 18);
@@ -76,7 +78,7 @@ const EndCard: React.FC<EndCardProps> = ({ line, action, review }) => {
               width: 4 * SQUARE,
               height: 5 * SQUARE,
               background: color.green,
-              scale: String(useRise(3, 14)),
+              scale: String(placed),
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
