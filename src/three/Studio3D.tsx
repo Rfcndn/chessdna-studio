@@ -14,6 +14,11 @@ export type View = {
   fov: number;
 };
 
+/** With this view one unit is 100 pixels on the plane z = 0. */
+export const FLAT: View = { target: [0, 0, 0], elevation: 0, azimuth: 0, distance: HEIGHT / 200 / Math.tan((15 * Math.PI) / 180), fov: 30 };
+export const toX = (px: number) => (px - WIDTH / 2) / 100;
+export const toY = (px: number) => (HEIGHT / 2 - px) / 100;
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export const mixViews = (a: View, b: View, t: number): View => ({
@@ -51,7 +56,7 @@ const Reflections: React.FC<{ strength: number }> = ({ strength }) => {
   const scene = useThree((s) => s.scene);
   const texture = useMemo(() => {
     const room = new THREE.Scene();
-    room.background = new THREE.Color("#0b1114");
+    room.background = new THREE.Color("#3a4740");
     const panel = (hex: string, power: number, size: [number, number], at: [number, number, number]) => {
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(...size),
@@ -62,10 +67,10 @@ const Reflections: React.FC<{ strength: number }> = ({ strength }) => {
       room.add(mesh);
     };
     panel("#ffffff", 7, [5, 3], [2, 8, 3]);
-    panel("#dfefff", 3, [2, 7], [7, 3, 4]);
-    panel(color.cyan, 5, [1.6, 8], [-8, 2, 1]);
-    panel(color.pink, 5, [1.6, 8], [7, 2, -6]);
-    panel(color.cyan, 2, [8, 1.4], [-2, 3, -9]);
+    panel("#fff6e6", 3, [2, 7], [7, 3, 4]);
+    panel("#ffffff", 4, [1.6, 8], [-8, 2, 1]);
+    panel("#eef1e1", 3, [1.6, 8], [7, 2, -6]);
+    panel("#eef1e1", 2, [8, 1.4], [-2, 3, -9]);
     const generator = new THREE.PMREMGenerator(gl);
     const result = generator.fromScene(room, 0.03).texture;
     generator.dispose();
@@ -76,6 +81,14 @@ const Reflections: React.FC<{ strength: number }> = ({ strength }) => {
   return null;
 };
 
+/** Daylight from the upper left, for pieces and phones in the flat view. */
+export const StudioLights: React.FC = () => (
+  <>
+    <directionalLight position={[-5, 7, 8]} intensity={2} color="#fffaf0" />
+    <directionalLight position={[6, 1, 5]} intensity={0.5} color="#eef1e1" />
+  </>
+);
+
 type Props = { view: View; reflections?: number; fog?: [near: number, far: number]; children: ReactNode };
 
 export const Studio3D: React.FC<Props> = ({ view, reflections = 0.75, fog, children }) => (
@@ -84,10 +97,10 @@ export const Studio3D: React.FC<Props> = ({ view, reflections = 0.75, fog, child
     height={HEIGHT}
     shadows="soft"
     dpr={1}
-    gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+    gl={{ antialias: true, alpha: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1 }}
     style={{ position: "absolute", inset: 0 }}
   >
-    {fog && <fog attach="fog" args={[color.bg, ...fog]} />}
+    {fog && <fog attach="fog" args={[color.green, ...fog]} />}
     <Camera view={view} />
     <Reflections strength={reflections} />
     {children}

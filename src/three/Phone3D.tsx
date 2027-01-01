@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { cancelRender, continueRender, delayRender, staticFile } from "remotion";
 import * as THREE from "three";
 import { screens, type Box } from "../lib/screens.ts";
-import { color } from "../theme.ts";
 
 const W = screens.width;
 const H = screens.height;
@@ -47,17 +46,17 @@ const roundedShape = (width: number, height: number, radius: number) => {
   return shape;
 };
 
-/** A rounded piece of the screen, one unit per unit of the screen. */
+/** A piece of the screen, one unit per unit of the screen. */
 const cutout = ([x, y, width, height]: Box, radius: number) => {
-  const geometry = new THREE.ShapeGeometry(roundedShape(width, height, radius), 24);
+  const geometry = radius ? new THREE.ShapeGeometry(roundedShape(width, height, radius), 24) : new THREE.PlaneGeometry(width, height);
   const at = geometry.attributes.position!;
   const uv = geometry.attributes.uv!;
   for (let i = 0; i < at.count; i++) uv.setXY(i, (x + width / 2 + at.getX(i)) / W, 1 - (y + height / 2 - at.getY(i)) / H);
   return geometry;
 };
 
-/** Soft dark or coloured patch under something that floats. */
-const softPatch = (() => {
+/** Soft shadow under something that floats or stands. */
+export const softPatch = (() => {
   let texture: THREE.Texture | undefined;
   return () => {
     if (texture) return texture;
@@ -79,8 +78,9 @@ const softPatch = (() => {
 type Placed = { position: [number, number, number]; rotation?: [number, number, number]; /** Size of one screen unit. */ scale: number };
 
 /** A phone that shows a screen of the app. Its centre is the origin. */
-export const Phone3D: React.FC<Placed & { screen: THREE.Texture; /** 0-1 */ light?: number }> = ({
+export const Phone3D: React.FC<Placed & { screen: THREE.Texture; /** A page that opens over it, and how far (0-1). */ next?: { screen: THREE.Texture; shown: number }; /** 0-1 */ light?: number }> = ({
   screen,
+  next,
   light = 1,
   position,
   rotation,
@@ -95,7 +95,7 @@ export const Phone3D: React.FC<Placed & { screen: THREE.Texture; /** 0-1 */ ligh
   return (
     <group position={position} rotation={rotation} scale={scale}>
       <mesh geometry={parts.body}>
-        <meshStandardMaterial color="#5b6870" metalness={0.95} roughness={0.28} envMapIntensity={1.6} />
+        <meshStandardMaterial color="#39423d" metalness={0.8} roughness={0.35} envMapIntensity={1.1} />
       </mesh>
       <mesh geometry={parts.glass} position={[0, 0, 0]}>
         <meshBasicMaterial color="#020304" />
@@ -103,7 +103,12 @@ export const Phone3D: React.FC<Placed & { screen: THREE.Texture; /** 0-1 */ ligh
       <mesh geometry={parts.screen} position={[0, 0, 0.6]}>
         <meshBasicMaterial map={screen} color={new THREE.Color().setScalar(light)} toneMapped={false} />
       </mesh>
-      <mesh position={[0, H / 2 - 17, 1.2]}>
+      {next && next.shown > 0 && (
+        <mesh geometry={parts.screen} position={[0, 0, 0.9]}>
+          <meshBasicMaterial map={next.screen} color={new THREE.Color().setScalar(light)} transparent opacity={next.shown} toneMapped={false} />
+        </mesh>
+      )}
+      <mesh position={[0, H / 2 - 17, 1.4]}>
         <circleGeometry args={[6.5, 32]} />
         <meshBasicMaterial color="#000" />
       </mesh>
@@ -112,26 +117,21 @@ export const Phone3D: React.FC<Placed & { screen: THREE.Texture; /** 0-1 */ ligh
 };
 
 /** A card that has come out of the screen, still the app's own pixels. */
-export const ScreenCard: React.FC<Placed & { screen: THREE.Texture; box: Box; glow?: string; /** 0-1 */ lift: number }> = ({
+export const ScreenCard: React.FC<Placed & { screen: THREE.Texture; box: Box; /** 0-1 */ lift: number }> = ({
   screen,
   box,
-  glow = color.cyan,
   lift,
   position,
   rotation,
   scale,
 }) => {
-  const geometry = useMemo(() => cutout(box, 16), [box]);
+  const geometry = useMemo(() => cutout(box, 0), [box]);
   const [, , width, height] = box;
   return (
     <group position={position} rotation={rotation} scale={scale}>
       <mesh position={[0, -14, -8]} scale={[width + 90, height + 90, 1]}>
         <planeGeometry />
-        <meshBasicMaterial map={softPatch()} color="#000" transparent opacity={0.75 * lift} depthWrite={false} />
-      </mesh>
-      <mesh position={[0, 0, -6]} scale={[width + 64, height + 64, 1]}>
-        <planeGeometry />
-        <meshBasicMaterial map={softPatch()} color={glow} transparent opacity={0.34 * lift} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        <meshBasicMaterial map={softPatch()} color="#08140e" transparent opacity={0.6 * lift} depthWrite={false} />
       </mesh>
       <mesh geometry={geometry}>
         <meshBasicMaterial map={screen} toneMapped={false} />

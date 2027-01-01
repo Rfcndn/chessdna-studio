@@ -1,45 +1,39 @@
 import type { ReactNode } from "react";
-import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame, Easing } from "remotion";
-import { color } from "../theme.ts";
-import { Backdrop, Finish } from "./Backdrop.tsx";
-import { Block } from "./Block.tsx";
-import { Music } from "./Sound.tsx";
-import { FONT } from "./fonts.ts";
+import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
 import type { Track } from "../lib/music.ts";
 import { screenPart } from "../lib/screens.ts";
+import { color, SQUARE, WIDTH } from "../theme.ts";
 import { AppPhone } from "../three/AppPhone.tsx";
-import { FLAT, Helix3D, HelixLights } from "../three/Helix3D.tsx";
 import { useScreen } from "../three/Phone3D.tsx";
-import { Studio3D } from "../three/Studio3D.tsx";
+import { FLAT, Studio3D, StudioLights } from "../three/Studio3D.tsx";
+import { Block } from "./Block.tsx";
+import { BODY, DISPLAY } from "./fonts.ts";
+import { clamp, glide, useRise } from "./motion.ts";
+import { Pawn } from "./Pawn.tsx";
+import { Music } from "./Sound.tsx";
+import { Wave } from "./Squares.tsx";
 
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-export const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
-
-/** 0 → 1 over `length` frames from `at`. */
-export const useRise = (at: number, length = 16): number =>
-  interpolate(useCurrentFrame(), [at, at + length], [0, 1], { ...clamp, easing: easeOut });
-
-const Wordmark: React.FC<{ size: number }> = ({ size }) => (
-  <span style={{ fontSize: size, fontWeight: 900, letterSpacing: "-0.02em" }}>
-    Chess<span style={{ color: color.cyan }}>DNA</span>
-  </span>
-);
+/** The end card: seven rows of squares on top, the texts below. */
+const PICTURE_ROWS = 7;
+const PICTURE = PICTURE_ROWS * SQUARE;
+/** One wave runs over the picture and the texts below it. */
+const PACE = 0.75;
 
 /** The app's review screen; the verdict on a move comes out of it. */
 const ReviewPhone: React.FC<{ file: string }> = ({ file }) => {
   const frame = useCurrentFrame();
   const texture = useScreen(file);
-  const rise = useRise(0, 24);
-  const out = useRise(16, 22);
+  const rise = useRise(6, 24);
+  const out = useRise(22, 22);
   if (!texture) return null;
   return (
     <AppPhone
       texture={texture}
-      phone={{ y: 860, scale: 1.6 }}
+      phone={{ y: 950, scale: 1.9 }}
       rise={rise}
       sway={Math.sin(frame * 0.04)}
       from={-1}
-      cards={[{ box: screenPart("review", "verdict"), out, to: { y: 342, scale: 2.7 }, glow: "#8a3440" }]}
+      cards={[{ box: screenPart("review", "verdict"), out, to: { y: 800, scale: 2.72 } }]}
     />
   );
 };
@@ -52,159 +46,139 @@ type EndCardProps = {
 };
 
 const EndCard: React.FC<EndCardProps> = ({ line, action, review }) => {
-  const frame = useCurrentFrame();
-  const inn = useRise(0, 16);
-  const said = useRise(8, 16);
-  const late = useRise(18, 16);
-  // The phone needs more room than the logo.
-  const down = review ? 100 : 0;
-  const breath = 1 + 0.012 * Math.sin(frame * 0.16);
+  // The logo waits until the squares have reached its place.
+  const placed = useRise(8, 14);
+  const named = useRise(15, 14);
+  const said = useRise(18, 16);
+  const pushed = useRise(26, 18);
+  // One turn of the helix; it comes to rest as the icon.
+  const turn = useRise(4, 54, glide);
+  const top = PICTURE + 34;
   return (
     <AbsoluteFill>
-      <Backdrop flood={inn} />
-      <AbsoluteFill style={{ opacity: inn }}>
-        <AbsoluteFill style={{ opacity: 0.55 }}>
-          <Studio3D view={{ ...FLAT, distance: FLAT.distance * (0.9 + 0.1 * inn) }}>
-            <HelixLights />
-            <Helix3D x={540} radius={410} turn={1250} thickness={26} gap={104} brightness={0.34} speed={0.02} tilt={0.22} z={-6} />
-          </Studio3D>
-        </AbsoluteFill>
-        <AbsoluteFill style={{ background: "radial-gradient(620px 760px at 50% 44%, #080c0ff2 35%, transparent 100%)" }} />
-        {review ? (
-          <AbsoluteFill style={{ maskImage: "linear-gradient(180deg, #000 780px, transparent 905px)" }}>
-            <Studio3D view={FLAT} reflections={0.9}>
-              <HelixLights />
+      <Wave at={PICTURE_ROWS * PACE - 1} pace={PACE} top={PICTURE} rows={8} light={color.green} dark={color.green} />
+      {review ? (
+        <>
+          <Wave at={-1} pace={PACE} top={0} rows={PICTURE_ROWS} dark={color.creamDark} />
+          <div style={{ position: "absolute", top: 0, left: 0, width: WIDTH, height: PICTURE, overflow: "hidden" }}>
+            <Studio3D view={FLAT}>
+              <StudioLights />
               <ReviewPhone file={review} />
             </Studio3D>
-          </AbsoluteFill>
-        ) : (
-          <Img
-            src={staticFile("mark.png")}
+          </div>
+        </>
+      ) : (
+        <>
+          <Wave at={-1} pace={PACE} top={0} rows={PICTURE_ROWS} />
+          <div
             style={{
               position: "absolute",
-              left: 240,
-              top: 250,
-              width: 600,
-              height: 600,
-              scale: String((0.82 + 0.18 * inn) * breath),
-              // Crushes the image's own dark background to black, which "screen" drops.
-              filter: "contrast(1.35) brightness(1.1)",
-              mixBlendMode: "screen",
-              maskImage: "radial-gradient(circle, #000 52%, transparent 68%)",
+              top: SQUARE,
+              left: 2 * SQUARE,
+              width: 4 * SQUARE,
+              height: 5 * SQUARE,
+              background: color.green,
+              scale: String(placed),
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
-          />
-        )}
-        <Block name="end card name" top={800 + down} height={150} style={{ textAlign: "center" }}>
-          <Wordmark size={122} />
-        </Block>
-        <Block
-          name="end card line"
-          top={980 + down}
-          height={190}
-          style={{
-            textAlign: "center",
-            fontSize: 74,
-            lineHeight: 1.15,
-            fontWeight: 700,
-            letterSpacing: "-0.015em",
-            textWrap: "balance",
-            opacity: said,
-            translate: `0 ${(1 - said) * 30}px`,
-          }}
-        >
-          {line}
-        </Block>
+          >
+            <Pawn size={690} turn={turn} />
+          </div>
+        </>
+      )}
+      <Block name="end card name" top={top} height={110} left={60} width={960} style={{ opacity: named, fontFamily: DISPLAY, fontSize: 92, lineHeight: "110px", fontWeight: 800, color: color.yellow }}>
+        ChessDNA
+      </Block>
+      <Block
+        name="end card line"
+        top={top + 112}
+        height={270}
+        left={60}
+        width={960}
+        style={{
+          fontFamily: DISPLAY,
+          fontSize: 128,
+          lineHeight: 1,
+          fontWeight: 900,
+          textWrap: "balance",
+          opacity: said,
+          translate: `${(said - 1) * 60}px 0`,
+        }}
+      >
+        {line}
+      </Block>
+      <div style={{ position: "absolute", top: top + 424, left: 0, width: WIDTH, height: SQUARE, background: color.yellow, translate: `${(pushed - 1) * WIDTH}px 0` }}>
         <Block
           name="end card action"
-          top={1236 + down}
-          height={116}
-          left={110}
-          width={860}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: 58,
-            background: color.cyan,
-            color: "#041014",
-            fontSize: action.length > 34 ? 39 : 45,
-            fontWeight: 750,
-            whiteSpace: "nowrap",
-            boxShadow: `0 0 ${60 + 20 * Math.sin(frame * 0.16)}px ${color.cyan}66`,
-            opacity: late,
-            scale: String(0.92 + 0.08 * late),
-          }}
+          top={0}
+          height={SQUARE}
+          left={60}
+          width={960}
+          style={{ alignContent: "center", color: color.ink, fontFamily: DISPLAY, fontSize: action.length > 36 ? 62 : action.length > 28 ? 74 : 88, fontWeight: 800, whiteSpace: "nowrap" }}
         >
           {action}
         </Block>
-      </AbsoluteFill>
+      </div>
     </AbsoluteFill>
   );
 };
 
-/** Longer hooks get smaller, slightly narrower letters, always on two lines. */
-const hookType = (length: number) =>
-  length <= 26
-    ? { fontSize: 108, fontStretch: "104%" }
-    : length <= 38
-      ? { fontSize: 94, fontStretch: "92%" }
-      : { fontSize: 80, fontStretch: "78%" };
+/** Longer hooks get smaller letters, always on two lines. */
+const hookSize = (length: number) => (length <= 26 ? 146 : length <= 32 ? 136 : length <= 38 ? 120 : length <= 44 ? 106 : 92);
 
-/** Words between asterisks are set in the accent colour. */
-export const Hook: React.FC<{ children: string; accent?: string }> = ({ children, accent = color.cyan }) => {
-  const parts = children.split("*");
-  return (
-    <Block
-      name="hook"
-      top={200}
-      height={216}
-      style={{
-        ...hookType(children.replaceAll("*", "").length),
-        lineHeight: 1.02,
-        fontWeight: 850,
-        letterSpacing: "-0.025em",
-        textWrap: "balance",
-        textShadow: "0 4px 30px #000000b3",
-      }}
-    >
-      {parts.map((part, i) => (
-        <span key={i} style={i % 2 ? { color: accent, textShadow: `0 0 44px ${accent}80` } : undefined}>
-          {part}
-        </span>
-      ))}
-    </Block>
-  );
-};
+/** Words between asterisks are set in yellow. */
+const Hook: React.FC<{ children: string }> = ({ children }) => (
+  <Block
+    name="hook"
+    top={166}
+    height={296}
+    left={60}
+    width={960}
+    style={{
+      alignContent: "center",
+      fontFamily: DISPLAY,
+      fontSize: hookSize(children.replaceAll("*", "").length),
+      lineHeight: 0.98,
+      fontWeight: 900,
+      textWrap: "balance",
+    }}
+  >
+    {children.split("*").map((part, i) => (
+      <span key={i} style={i % 2 ? { color: color.yellow } : undefined}>
+        {part}
+      </span>
+    ))}
+  </Block>
+);
 
 type Props = {
+  hook: string;
   endAt: number;
   music: Track;
   endCard: EndCardProps;
-  /** Colour that fills the background as `flood` goes 0 → 1. */
-  accent?: string;
-  flood?: number;
   children: ReactNode;
 };
 
-/** Background, brand row, music and end card shared by every video. */
-export const Stage: React.FC<Props> = ({ endAt, music, endCard, accent, flood, children }) => {
-  // The video leaves before the end card arrives, so their texts never overlap.
-  const leaving = interpolate(useCurrentFrame(), [endAt - 8, endAt], [1, 0], clamp);
+/** Header, foot, music and end card shared by every video. The children fill the board between header and foot. */
+export const Stage: React.FC<Props> = ({ hook, endAt, music, endCard, children }) => {
+  const frame = useCurrentFrame();
+  const turn = interpolate(frame, [0, 75], [0, 1], { ...clamp, easing: glide });
   return (
-    <AbsoluteFill style={{ background: color.bg, color: color.text, fontFamily: FONT }}>
-      <Sequence durationInFrames={endAt} layout="none">
-        <Backdrop accent={accent} flood={flood} />
-        <AbsoluteFill style={{ opacity: leaving }}>
-          {children}
-          <div style={{ position: "absolute", top: 126, left: 72 }}>
-            <Wordmark size={44} />
-          </div>
-        </AbsoluteFill>
+    <AbsoluteFill style={{ background: color.green, color: color.white, fontFamily: BODY, fontFeatureSettings: '"tnum"' }}>
+      {/* A little longer than the scene: the end card's squares cover it. */}
+      <Sequence durationInFrames={endAt + 30} layout="none">
+        {children}
+        <div style={{ position: "absolute", top: 88, left: 40, display: "flex", alignItems: "center", gap: 6, fontFamily: DISPLAY, fontSize: 50, fontWeight: 800 }}>
+          <Pawn size={80} turn={turn} />
+          ChessDNA
+        </div>
+        <Hook>{hook}</Hook>
       </Sequence>
       <Sequence from={endAt} layout="none">
         <EndCard {...endCard} />
       </Sequence>
-      <Finish />
       <Music track={music} endAt={endAt} />
     </AbsoluteFill>
   );
